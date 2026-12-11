@@ -49,5 +49,13 @@
     note: 'MAGI 300,000 for 2028 premiums against the 2027 proxy table: over 282,000 and not over 354,000 is tier 2. Surcharge (418.80-209.40) + 39.70 = 249.10 a month each; 2 x 12 x 249.10 = 5,978.40.',
     input: { filingStatus: 'mfj', birthYear: 1958, spouseBirthYear: 1958, pension: 300000 },
     expect: { 'irmaa.tier': 2, 'irmaa.surchargeMonthlyPerPerson': 249.1, 'irmaa.annualSurcharge': 5978.4, 'irmaa.nextThreshold': 354000 }
+  },
+  {
+    id: 47, name: 'Planner: headroom rows for the SALT cap phase-out', year: 2026, kind: 'planner',
+    note: 'AGI 400,000 (pension). SALT 20,000 + 10,000 = 30,000; itemized 30,000 + 10,000 mortgage = 40,000 > standard 35,500. Cap 40,400 shrinks 30% of AGI over 505,000. Starts at AGI 505,000.01: c = 105,001. Cap reaches 30,000 at AGI 505,000 + 10,400 / 0.30 = 539,666.67: c = 139,667. Cap reaches its 10,000 floor at AGI 505,000 + 30,400 / 0.30 = 606,333.33: c = 206,334.',
+    input: { filingStatus: 'mfj', birthYear: 1960, spouseBirthYear: 1960, pension: 400000, ksWithholding: 20000, realEstateTax: 10000, mortgageInterest: 10000 },
+    expect: { 'headroom.byLabel.SALT cap starts to shrink (30% of AGI over this).conversionAt': 105001,
+      'headroom.byLabel.SALT deduction starts to be limited (cap falls to your 30000 of SALT).conversionAt': 139667,
+      'headroom.byLabel.SALT cap reaches its floor (no further loss).conversionAt': 206334 }
   }
 );

@@ -185,6 +185,19 @@
     }
     add('Net investment income tax begins', 'MAGI', agi, cfg.federal.niit.threshold[fs] + 0.01, 'niit');
 
+    /* SALT cap: above the phase-out start each extra dollar of AGI removes phaseOutRate of the cap, so the
+     * effective rate is higher than the bracket rate until the cap reaches its floor or your SALT total. */
+    var sc = cfg.federal.saltCap;
+    var salt = base.itemized && base.itemizes ? base.itemized.salt : null;
+    if (sc && salt && salt.total > sc.floor[fs]) {
+      var start = sc.phaseOutStart[fs];
+      add('SALT cap starts to shrink (' + +(sc.phaseOutRate * 100).toFixed(2) + '% of AGI over this)', 'MAGI', agi, start + 0.01, 'salt');
+      if (salt.total < sc.cap[fs]) {
+        add('SALT deduction starts to be limited (cap falls to your ' + Math.round(salt.total) + ' of SALT)', 'MAGI', agi, start + (sc.cap[fs] - salt.total) / sc.phaseOutRate + 0.01, 'salt');
+      }
+      add('SALT cap reaches its floor (no further loss)', 'MAGI', agi, start + (sc.cap[fs] - sc.floor[fs]) / sc.phaseOutRate, 'salt');
+    }
+
     var src = TA.tables.irmaaFor(cfg.year + 2, overrides);
     if (src) {
       var col = fs === 'mfj' ? 1 : 0;

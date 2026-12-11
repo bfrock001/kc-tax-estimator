@@ -138,5 +138,25 @@
     input: { filingStatus: 'single', birthYear: 1980, wages: 80000, stGain: -2000, ltGain: -6000, ltCarryover: 1000 },
     expect: { 'scheduleD.netST': -2000, 'scheduleD.netLT': -7000, 'scheduleD.net': -9000, 'scheduleD.allowedLoss': 3000, capitalGain: -3000,
       'scheduleD.stCarryoverOut': 0, 'scheduleD.ltCarryoverOut': 6000, 'scheduleD.carryoverOut': 6000, agi: 77000 }
+  },
+  {
+    id: 44, name: 'NIIT line 9b: itemizing deducts the state income tax allocable to investment income', year: 2026, kind: 'federal',
+    note: 'AGI 260,000 + 40,000 = 300,000. SALT 20,000 + 5,000 = 25,000 under the 40,400 cap, so fully deducted; itemized 25,000 + 30,000 mortgage = 55,000 > 32,200. Allocable state tax 20,000 x (40,000 / 300,000) = 2,666.67. NII 40,000 - 2,666.67 = 37,333.33; excess 50,000; NIIT 3.8% x 37,333.33 = 1,418.67.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 260000, interest: 40000, ksWithholding: 20000, realEstateTax: 5000, mortgageInterest: 30000 },
+    expect: { itemizes: true, 'itemized.salt.deduction': 25000, 'niit.investmentIncome': 40000, 'niit.stateTaxAllocable': { approx: 2666.6667, tol: 0.01 },
+      'niit.nii': { approx: 37333.3333, tol: 0.01 }, 'niit.base': { approx: 37333.3333, tol: 0.01 }, 'niit.tax': { approx: 1418.6667, tol: 0.01 } }
+  },
+  {
+    id: 45, name: 'NIIT line 9b is zero when taking the standard deduction', year: 2026, kind: 'federal',
+    note: 'Same income, but only 20,000 of state tax and nothing else to itemize: 20,000 < 32,200 standard, so no deduction and no line 9b. NII stays 40,000; NIIT 3.8% x 40,000 = 1,520.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 260000, interest: 40000, ksWithholding: 20000 },
+    expect: { itemizes: false, 'niit.stateTaxAllocable': 0, 'niit.nii': 40000, 'niit.tax': 1520 }
+  },
+  {
+    id: 46, name: 'NIIT line 9b: only the part of the state tax the SALT cap allows', year: 2026, kind: 'federal',
+    note: 'AGI 560,000 + 40,000 = 600,000. SALT 30,000 + 10,000 = 40,000; cap 40,400 - 30% x (600,000 - 505,000) = 11,900, so 29.75% of it is deducted; itemized 11,900 + 30,000 mortgage = 41,900 > 32,200. Allocable state tax 30,000 x 0.2975 x (40,000 / 600,000) = 595. NII 39,405; excess 350,000; NIIT 3.8% x 39,405 = 1,497.39.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 560000, interest: 40000, ksWithholding: 30000, realEstateTax: 10000, mortgageInterest: 30000 },
+    expect: { itemizes: true, 'itemized.salt.cap': 11900, 'itemized.salt.deduction': 11900, 'niit.stateTaxAllocable': { approx: 595, tol: 0.01 },
+      'niit.nii': { approx: 39405, tol: 0.01 }, 'niit.tax': { approx: 1497.39, tol: 0.01 } }
   }
 );

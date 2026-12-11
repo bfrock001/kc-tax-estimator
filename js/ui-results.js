@@ -93,6 +93,7 @@
         ['Preferential income at 0%', f.tax.pref0], ['…at ' + fmt.pct(f.tax.rate15, 0), f.tax.pref15], ['…at ' + fmt.pct(f.tax.rate20, 0), f.tax.pref20],
         ['Tax on preferential income', f.tax.prefTax], ['Ordinary bracket', fmt.pct(f.ordinaryBracket.rate, 0)], ['Income tax', f.incomeTax]])));
       if (f.niit.excess > 0) fedCard.appendChild(det('Net investment income tax (Form 8960)', kv(api, [
+        ['Investment income (line 8)', f.niit.investmentIncome], ['Less state income tax allocable (line 9b)', f.niit.stateTaxAllocable],
         ['Net investment income', f.niit.nii], ['MAGI', f.niit.magi], ['Threshold', f.niit.threshold], ['Lesser of NII or excess', f.niit.base], ['NIIT', f.niit.tax]])));
       fedCard.appendChild(det('MAGI figures (each threshold uses its own)', kv(api, [
         ['Senior deduction MAGI', f.magiSenior], ['NIIT MAGI', f.magiNiit], ['IRMAA MAGI (AGI + tax-exempt interest)', f.magiIrmaa]])));

@@ -298,7 +298,16 @@
     /* ---- Step 16: NIIT (Form 8960) ---- */
     var n = {};
     var nc = need(cfg, 'federal.niit');
-    n.nii = pos(r.taxableInterest + r.ordinaryDividends + r.capitalGain);
+    n.investmentIncome = pos(r.taxableInterest + r.ordinaryDividends + r.capitalGain);   // Form 8960 line 8
+    /* Line 9b: the share of the state income tax actually deducted on Schedule A that is allocable to
+     * investment income (reasonable method: investment income / AGI). Zero when taking the standard
+     * deduction. When the SALT cap bites, only the deducted fraction counts (IRC 164(b)(6)).
+     * Real estate tax is left out, as on the filed return; that is the cautious direction. */
+    n.stateTaxAllocable = 0;
+    if (r.itemizes && it.salt.total > 0 && r.agi > 0) {
+      n.stateTaxAllocable = it.salt.stateLocalIncome * (it.salt.deduction / it.salt.total) * Math.min(1, n.investmentIncome / r.agi);
+    }
+    n.nii = pos(n.investmentIncome - n.stateTaxAllocable);                                // line 12
     n.magi = r.magiNiit;
     n.threshold = nc.threshold[fs];
     n.excess = pos(n.magi - n.threshold);
