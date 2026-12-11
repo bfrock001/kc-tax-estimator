@@ -1,0 +1,142 @@
+/* Federal cases 1-21. Expected values are hand-computed from the 2026 (or 2027) config; the
+ * arithmetic is shown in each note so a reviewer can check it without running anything.
+ * All people and figures are fictional. */
+(globalThis.TEST_CASES = globalThis.TEST_CASES || []).push(
+  {
+    id: 1, name: 'Single, standard deduction, wages only (Tax Table lookup)', year: 2026, kind: 'federal', exact: false,
+    note: 'Taxable 60,000-16,100 = 43,900. Table row 43,900-43,950, midpoint 43,925: 1,240 + 31,525 x 12% = 5,023.',
+    input: { filingStatus: 'single', birthYear: 1990, wages: 60000 },
+    expect: { agi: 60000, 'standard.total': 16100, deduction: 16100, itemizes: false, 'senior.total': 0,
+      taxableIncome: 43900, 'tax.method': 'Tax Table', incomeTax: 5023, totalTax: 5023 }
+  },
+  {
+    id: 2, name: 'MFJ, one spouse 65 and one 62: per-person age add-on', year: 2026, kind: 'federal',
+    note: 'SD 32,200 + 1 x 1,650. Senior deduction 6,000 for the one 65+. Taxable 80,000-33,850-6,000 = 40,150; tax 2,480 + 15,350 x 12% = 4,322.',
+    input: { filingStatus: 'mfj', birthYear: 1961, spouseBirthYear: 1964, pension: 80000 },
+    expect: { 'standard.count65': 1, 'standard.add65': 1650, 'standard.total': 33850, 'senior.total': 6000,
+      totalDeductions: 39850, taxableIncome: 40150, incomeTax: 4322 }
+  },
+  {
+    id: 3, name: 'MFJ both 65+ in the 2027 config: $12,000 senior deduction', year: 2027, kind: 'federal',
+    note: 'The 2027 age-65 add-on is not published in this scaffold; the test patches 1,650 (2026 value) so the case can run. SD 33,200 + 3,300; senior 2 x 6,000. Taxable 100,000-36,500-12,000 = 51,500; tax 2,560 + 25,900 x 12% = 5,668.',
+    patch: { 'federal.age65Additional.mfj': 1650, 'federal.age65Additional.single': 2050 },
+    input: { filingStatus: 'mfj', birthYear: 1958, spouseBirthYear: 1958, pension: 100000 },
+    expect: { 'standard.total': 36500, 'senior.total': 12000, 'senior.maxTotal': 12000, taxableIncome: 51500, incomeTax: 5668 }
+  },
+  {
+    id: 4, name: 'Senior deduction mid phase-out', year: 2026, kind: 'federal',
+    note: 'MAGI 95,000, excess 20,000 x 6% = 1,200; 6,000-1,200 = 4,800. Taxable 95,000-18,150-4,800 = 72,050; tax 5,800 + 21,650 x 22% = 10,563.',
+    input: { filingStatus: 'single', birthYear: 1958, pension: 95000 },
+    expect: { 'senior.excess': 20000, 'senior.reductionPerPerson': 1200, 'senior.total': 4800, taxableIncome: 72050, incomeTax: 10563 }
+  },
+  {
+    id: 5, name: 'Senior deduction fully phased out (floor at zero)', year: 2026, kind: 'federal',
+    note: 'Excess 105,000 x 6% = 6,300 > 6,000, so zero. Fully phased out at 75,000 + 6,000/0.06 = 175,000. Taxable 161,850; tax 17,966 + 56,150 x 24% = 31,442.',
+    input: { filingStatus: 'single', birthYear: 1958, pension: 180000 },
+    expect: { 'senior.total': 0, 'senior.fullyPhasedOutAt': 175000, taxableIncome: 161850, incomeTax: 31442 }
+  },
+  {
+    id: 6, name: 'Qualified dividends entirely inside the 0% band', year: 2026, kind: 'federal',
+    note: 'AGI 100,000; deductions 35,500 + 12,000; taxable 52,500 = 32,500 ordinary + 20,000 preferential. 0% band reaches 98,900, so all 20,000 at 0%. Tax on 32,500 = 2,480 + 7,700 x 12% = 3,404.',
+    input: { filingStatus: 'mfj', birthYear: 1960, spouseBirthYear: 1960, pension: 80000,
+      holdings: [{ name: 'Index fund', ordinary: 20000, qualified: 20000 }] },
+    expect: { agi: 100000, taxableIncome: 52500, ordinaryTaxable: 32500, preferentialIncome: 20000,
+      'tax.pref0': 20000, 'tax.pref15': 0, 'tax.prefTax': 0, 'tax.ordinaryTax': 3404, incomeTax: 3404 }
+  },
+  {
+    id: 7, name: 'Stacking: a conversion pushes part of the dividends into 15%', year: 2026, kind: 'federal',
+    note: 'Add a 60,000 conversion. AGI 160,000; senior 2 x (6,000 - 600) = 10,800; taxable 113,700 = 93,700 ordinary + 20,000 pref. 0% room 98,900-93,700 = 5,200; 14,800 at 15% = 2,220. Ordinary tax 2,480 + 68,900 x 12% = 10,748. Total 12,968.',
+    input: { filingStatus: 'mfj', birthYear: 1960, spouseBirthYear: 1960, pension: 80000, rothConversion: 60000,
+      holdings: [{ name: 'Index fund', ordinary: 20000, qualified: 20000 }] },
+    expect: { agi: 160000, 'senior.total': 10800, taxableIncome: 113700, ordinaryTaxable: 93700,
+      'tax.pref0': 5200, 'tax.pref15': 14800, 'tax.pref20': 0, 'tax.prefTax': 2220, 'tax.ordinaryTax': 10748, incomeTax: 12968 }
+  },
+  {
+    id: 8, name: 'Social Security below the first threshold: none taxable', year: 2026, kind: 'federal',
+    note: 'Half of 40,000 = 20,000 + pension 10,000 = 30,000, under 32,000.',
+    input: { filingStatus: 'mfj', birthYear: 1959, spouseBirthYear: 1959, ssBenefits: 30000, spouseSsBenefits: 10000, pension: 10000 },
+    expect: { 'ssWorksheet.l2': 20000, 'ssWorksheet.l7': 30000, ssTaxable: 0, agi: 10000 }
+  },
+  {
+    id: 9, name: 'Social Security in the 50% tier', year: 2026, kind: 'federal',
+    note: 'Provisional 40,000; 8,000 over 32,000; taxable = 50% x 8,000 = 4,000.',
+    input: { filingStatus: 'mfj', birthYear: 1959, spouseBirthYear: 1959, ssBenefits: 30000, spouseSsBenefits: 10000, pension: 20000 },
+    expect: { 'ssWorksheet.l7': 40000, 'ssWorksheet.l9': 8000, 'ssWorksheet.l11': 0, 'ssWorksheet.l14': 4000, ssTaxable: 4000, agi: 24000 }
+  },
+  {
+    id: 10, name: 'Social Security in the 85% tier', year: 2026, kind: 'federal',
+    note: 'Provisional 70,000: l9 38,000, l11 26,000, l14 6,000, l15 22,100, l16 28,100 < 85% x 40,000 = 34,000.',
+    input: { filingStatus: 'mfj', birthYear: 1959, spouseBirthYear: 1959, ssBenefits: 30000, spouseSsBenefits: 10000, pension: 50000 },
+    expect: { 'ssWorksheet.l7': 70000, 'ssWorksheet.l11': 26000, 'ssWorksheet.l15': 22100, 'ssWorksheet.l16': 28100, ssTaxable: 28100, agi: 78100 }
+  },
+  {
+    id: 11, name: 'Tax-exempt interest alone pushes Social Security across a tier', year: 2026, kind: 'federal',
+    note: 'Without the 5,000 of muni interest provisional income is 30,000 (none taxable). With it, 35,000: 3,000 over, 1,500 taxable. IRMAA MAGI adds the muni interest back.',
+    input: { filingStatus: 'mfj', birthYear: 1959, spouseBirthYear: 1959, ssBenefits: 30000, spouseSsBenefits: 10000, pension: 10000, taxExemptNonKS: 5000 },
+    expect: { 'ssWorksheet.l4': 5000, 'ssWorksheet.l7': 35000, ssTaxable: 1500, agi: 11500, magiIrmaa: 16500 }
+  },
+  {
+    id: 12, name: 'NIIT with investment income less than the MAGI excess', year: 2026, kind: 'federal',
+    note: 'MAGI 260,000, excess over 200,000 = 60,000; NII 10,000; 3.8% x 10,000 = 380.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 250000, interest: 10000 },
+    expect: { 'niit.nii': 10000, 'niit.excess': 60000, 'niit.base': 10000, 'niit.tax': 380 }
+  },
+  {
+    id: 13, name: 'NIIT with investment income greater than the MAGI excess', year: 2026, kind: 'federal',
+    note: 'MAGI 220,000, excess 20,000; NII 30,000; 3.8% x 20,000 = 760.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 190000, interest: 30000 },
+    expect: { 'niit.nii': 30000, 'niit.excess': 20000, 'niit.base': 20000, 'niit.tax': 760 }
+  },
+  {
+    id: 14, name: 'Itemized just above the standard deduction: automatic choice', year: 2026, kind: 'federal',
+    note: 'Real estate 6,000 + mortgage 25,000 + charity 2,000 - 0.5% x 150,000 (750) = 32,250 > 32,200.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 150000, realEstateTax: 6000, mortgageInterest: 25000, charityCash: 2000 },
+    expect: { 'itemized.salt.deduction': 6000, 'itemized.charity.floor': 750, 'itemized.charity.deduction': 1250, 'itemized.total': 32250,
+      itemizes: true, deduction: 32250, deductionMargin: 50, nonItemizerCharity: 0, taxableIncome: 117750 }
+  },
+  {
+    id: 15, name: 'Medical expenses just below the 7.5% floor', year: 2026, kind: 'federal',
+    note: 'Floor 7.5% x 100,000 = 7,500; expenses 7,499.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, doctorOther: 7499 },
+    expect: { 'itemized.medical.floor': 7500, 'itemized.medical.total': 7499, 'itemized.medical.deduction': 0, 'itemized.medical.clearedFloor': false }
+  },
+  {
+    id: 16, name: 'Medical expenses just above the floor, with mileage and a capped LTC premium', year: 2026, kind: 'federal',
+    note: '100 mi x 20.5c + 100 mi x 23.5c = 44. LTC premium 1,000 capped at 930 (age 46). Total 7,600 + 44 + 930 = 8,574; over 7,500 by 1,074.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, doctorOther: 7600, medicalMiles: [100, 100], ltcPremiumsYou: 1000 },
+    expect: { 'itemized.medical.mileage': 44, 'itemized.medical.ltcYou': 930, 'itemized.medical.total': 8574, 'itemized.medical.deduction': 1074 }
+  },
+  {
+    id: 17, name: 'Charitable gift entirely consumed by the 0.5% floor', year: 2026, kind: 'federal',
+    note: 'Floor 0.5% x 100,000 = 500 > 400 gift, so the itemized charity line is zero. The filer takes the standard deduction, so the non-itemizer cash deduction (cap 1,000) allows 400.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 100000, charityCash: 400 },
+    expect: { 'itemized.charity.floor': 500, 'itemized.charity.deduction': 0, itemizes: false, nonItemizerCharity: 400, taxableIncome: 83500 }
+  },
+  {
+    id: 18, name: 'SALT above the cap, with the cap reduced by the income phase-out', year: 2026, kind: 'federal',
+    note: 'SALT paid 30,000 + 15,000 = 45,000. AGI 550,000 is 45,000 over 505,000: cap 40,400 - 30% x 45,000 = 26,900.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 550000, realEstateTax: 30000, ksWithholding: 15000 },
+    expect: { 'itemized.salt.stateLocalIncome': 15000, 'itemized.salt.total': 45000, 'itemized.salt.cap': 26900, 'itemized.salt.deduction': 26900 }
+  },
+  {
+    id: 19, name: 'Conversion from an IRA with after-tax basis: Form 8606 pro-rata', year: 2026, kind: 'federal',
+    note: 'Basis 20,000 / (150,000 year-end + 50,000 converted) = 10%. 5,000 of the conversion is tax-free; 15,000 basis carries forward.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1962, rothConversion: 50000, iraBasis: 20000, iraYearEndBalance: 150000 },
+    expect: { 'form8606.ratio': 0.1, 'form8606.nontaxableConversion': 5000, 'form8606.taxableConversion': 45000, 'form8606.remainingBasis': 15000,
+      iraGross: 50000, iraTaxable: 45000 }
+  },
+  {
+    id: 20, name: 'Same, plus an inherited IRA that must be excluded from the 8606 denominator', year: 2026, kind: 'federal',
+    note: 'The 300,000 inherited balance does not enter the ratio, which stays 10%. Its 10,000 distribution is fully taxable.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1962, rothConversion: 50000, iraBasis: 20000, iraYearEndBalance: 150000,
+      inheritedIraBalance: 300000, inheritedIraDist: 10000 },
+    expect: { 'form8606.ratio': 0.1, 'form8606.taxableConversion': 45000, iraGross: 60000, iraTaxable: 55000 }
+  },
+  {
+    id: 21, name: 'Net capital loss above $3,000: limit and carryforward', year: 2026, kind: 'federal',
+    note: 'ST -2,000; LT -6,000 - 1,000 carried in = -7,000; net -9,000. 3,000 allowed, using the ST loss first: ST carryover 0, LT carryover 6,000.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 80000, stGain: -2000, ltGain: -6000, ltCarryover: 1000 },
+    expect: { 'scheduleD.netST': -2000, 'scheduleD.netLT': -7000, 'scheduleD.net': -9000, 'scheduleD.allowedLoss': 3000, capitalGain: -3000,
+      'scheduleD.stCarryoverOut': 0, 'scheduleD.ltCarryoverOut': 6000, 'scheduleD.carryoverOut': 6000, agi: 77000 }
+  }
+);

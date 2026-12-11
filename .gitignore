@@ -1,0 +1,9 @@
+# Personal planning documents and local tool settings stay out of the public repo.
+*project request.md
+.claude/
+# Scenario files and exported data you save while using the tool
+scenarios/
+*.scenario.json
+*.csv
+.DS_Store
+Thumbs.db

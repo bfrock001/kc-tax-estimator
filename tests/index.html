@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>Tax estimator tests</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 1rem; color: #1d2430; }
+  .pass { color: #1d7a46; } .fail { color: #a32020; font-weight: 600; }
+  .case { border-bottom: 1px solid #ddd; padding: 0.3rem 0; }
+  .asserts { margin: 0.2rem 0 0 1.5rem; font-size: 0.85rem; }
+  .bad { color: #a32020; } .note { color: #5d6675; font-size: 0.8rem; margin-left: 1.5rem; }
+  label { font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<h1>Engine test cases</h1>
+<p>Runs every case against the engines directly (no UI). Each case checks every named intermediate value. Same cases as <code>node tests/run-node.js</code>.</p>
+<label><input type="checkbox" id="all"> Show every assertion</label>
+<div id="summary"></div>
+<div id="out"></div>
+<script src="../tax-years/2025.js"></script>
+<script src="../tax-years/2026.js"></script>
+<script src="../tax-years/2027.js"></script>
+<script src="../js/engine-common.js"></script>
+<script src="../js/tables.js"></script>
+<script src="../js/engine-federal.js"></script>
+<script src="../js/engine-missouri.js"></script>
+<script src="../js/engine-kansas.js"></script>
+<script src="../js/engine-kcmo.js"></script>
+<script src="../js/engine-estimated.js"></script>
+<script src="../js/engine-planner.js"></script>
+<script src="harness.js"></script>
+<script src="cases-federal.js"></script>
+<script src="cases-kansas.js"></script>
+<script src="cases-missouri.js"></script>
+<script src="cases-kcmo.js"></script>
+<script src="cases-estimated.js"></script>
+<script src="run-browser.js"></script>
+</body>
+</html>

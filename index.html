@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No network access of any kind: scripts and styles only from this folder, no fetch/XHR, no images from elsewhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Tax estimator</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>Federal + Kansas / Missouri tax estimator</h1>
+    <button type="button" id="print-tab" class="print-btn">Print this tab</button>
+  </div>
+  <nav id="tabs" class="tabs" role="tablist" aria-label="Sections"></nav>
+  <div id="summary" class="summary" aria-live="polite"></div>
+</header>
+<div id="banner"></div>
+<main id="main"><noscript><p>This tool runs entirely in your browser and needs JavaScript turned on.</p></noscript></main>
+<footer class="disclaimer">
+  This is an estimate for planning, not tax advice, and not a substitute for filing. Verify against the actual forms or a tax professional before acting.
+  Everything you enter stays in this browser on this device.
+</footer>
+
+<script src="tax-years/2025.js"></script>
+<script src="tax-years/2026.js"></script>
+<script src="tax-years/2027.js"></script>
+<script src="js/engine-common.js"></script>
+<script src="js/tables.js"></script>
+<script src="js/engine-federal.js"></script>
+<script src="js/engine-missouri.js"></script>
+<script src="js/engine-kansas.js"></script>
+<script src="js/engine-kcmo.js"></script>
+<script src="js/engine-estimated.js"></script>
+<script src="js/engine-planner.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/ui-income.js"></script>
+<script src="js/ui-results.js"></script>
+<script src="js/ui-planner.js"></script>
+<script src="js/ui-kcmo.js"></script>
+<script src="js/ui-tables.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

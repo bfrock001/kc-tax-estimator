@@ -1,0 +1,289 @@
+// Tax year 2027 constants: SCAFFOLD. Partially verified. Every null is a number nobody has
+// confirmed yet; the app shows it as missing rather than guessing. See README.md.
+(globalThis.TAX_YEARS = globalThis.TAX_YEARS || {})["2027"] =
+{
+  "year": 2027,
+  "status": "scaffold",
+  "statusNote": "Partially verified. Kansas and Missouri 2027 figures and several federal items are not published yet.",
+  "federal": {
+    "ordinaryBrackets": {
+      "source": "IRS Rev. Proc. 2026-35 (IR-2026-133); cross-checked against published 2027 tables",
+      "asOf": "2026-11-05",
+      "verified": true,
+      "single": [[0, 0.10], [12800, 0.12], [52025, 0.22], [109125, 0.24], [208325, 0.32], [264550, 0.35], [661375, 0.37]],
+      "mfj": [[0, 0.10], [25600, 0.12], [104050, 0.22], [218250, 0.24], [416650, 0.32], [529100, 0.35], [793650, 0.37]]
+    },
+    "capitalGainsBrackets": {
+      "source": "IRS Rev. Proc. 2026-35; cross-checked against published 2027 tables",
+      "asOf": "2026-11-05",
+      "verified": true,
+      "single": [[0, 0], [51050, 0.15], [563200, 0.20]],
+      "mfj": [[0, 0], [102100, 0.15], [633600, 0.20]]
+    },
+    "taxTable": {
+      "source": "Form 1040 Instructions, Tax Table (band structure)",
+      "asOf": "2025-12-31",
+      "verified": false,
+      "maxIncome": 100000,
+      "zeroBelow": 0,
+      "inclusiveUpper": false,
+      "midpointOffset": 0,
+      "bands": [[0, 5], [5, 10], [25, 25], [3000, 50]]
+    },
+    "standardDeduction": {
+      "source": "IRS Rev. Proc. 2026-35",
+      "asOf": "2026-11-05",
+      "verified": true,
+      "single": 16600,
+      "mfj": 33200
+    },
+    "age65Additional": {
+      "source": "IRS Rev. Proc. 2026-35",
+      "asOf": null,
+      "verified": false,
+      "note": "Not yet confirmed.",
+      "single": null,
+      "mfj": null
+    },
+    "seniorDeduction": {
+      "source": "P.L. 119-21 (OBBBA) §70103 (statutory, not indexed)",
+      "asOf": "2025-07-04",
+      "verified": true,
+      "amountPerPerson": 6000,
+      "qualifyingAge": 65,
+      "phaseOutRate": 0.06,
+      "phaseOutStart": { "single": 75000, "mfj": 150000 }
+    },
+    "saltCap": {
+      "source": "P.L. 119-21 (OBBBA) §70120: cap and threshold rise 1% a year 2026-2029",
+      "asOf": "2025-07-04",
+      "verified": false,
+      "note": "Computed from the statute (2026 x 1.01). Confirm against Rev. Proc. 2026-35.",
+      "cap": { "single": 40804, "mfj": 40804 },
+      "phaseOutStart": { "single": 510050, "mfj": 510050 },
+      "phaseOutRate": 0.30,
+      "floor": { "single": 10000, "mfj": 10000 }
+    },
+    "charitable": {
+      "source": "P.L. 119-21 (OBBBA) §§70424-70425 (statutory, not indexed)",
+      "asOf": "2025-07-04",
+      "verified": true,
+      "itemizerFloorPct": 0.005,
+      "nonItemizer": { "single": 1000, "mfj": 2000 },
+      "agiLimitCashPct": 0.60,
+      "agiLimitNonCashPct": 0.50,
+      "nonCashWarn8283": 500,
+      "nonCashWarnAppraisal": 5000
+    },
+    "medical": {
+      "source": "IRC §213; Rev. Proc. 2026-35 (LTC); 2027 mileage notice",
+      "asOf": null,
+      "verified": false,
+      "note": "LTC caps and 2027 mileage rate not yet confirmed.",
+      "floorPct": 0.075,
+      "mileageRates": [["Jan 1 - Dec 31", null]],
+      "ltcAgeCaps": [[40, null], [50, null], [60, null], [70, null], [200, null]]
+    },
+    "niit": {
+      "source": "IRC §1411",
+      "asOf": "2013-01-01",
+      "verified": true,
+      "rate": 0.038,
+      "threshold": { "single": 200000, "mfj": 250000 }
+    },
+    "socialSecurity": {
+      "source": "IRC §86",
+      "asOf": "1993-08-10",
+      "verified": true,
+      "base1": { "single": 25000, "mfj": 32000 },
+      "base2": { "single": 34000, "mfj": 44000 },
+      "tier1Rate": 0.5,
+      "tier2Rate": 0.85
+    },
+    "hsa": {
+      "source": "IRS Rev. Proc. 2026 HSA limits (per project spec, Rev. Proc. 2026-35 summary)",
+      "asOf": "2026-11-05",
+      "verified": false,
+      "note": "Confirm against the 2027 HSA revenue procedure.",
+      "limit": { "self": 4500, "family": 9000 },
+      "catchUp": 1000,
+      "catchUpAge": 55
+    },
+    "capitalLoss": {
+      "source": "IRC §1211(b)",
+      "asOf": "1978-01-01",
+      "verified": true,
+      "annualLimit": { "single": 3000, "mfj": 3000 }
+    },
+    "estimatedTax": {
+      "source": "IRC §6654; IRS quarterly interest rates",
+      "asOf": null,
+      "verified": false,
+      "note": "Underpayment rates for 2027 quarters are announced one quarter ahead. Jan 15, 2028 is a Saturday and Jan 17 is a holiday, so the 4th installment is due Jan 18.",
+      "safeHarborCurrentPct": 0.90,
+      "safeHarborPriorPct": 1.00,
+      "safeHarborPriorHighPct": 1.10,
+      "highIncomeAgi": { "single": 150000, "mfj": 150000 },
+      "minimumUnderpayment": 1000,
+      "periodEndMonths": [3, 5, 8, 12],
+      "annualizationFactors": [4, 2.4, 1.5, 1],
+      "annualizedPcts": [0.225, 0.45, 0.675, 0.90],
+      "dueDates": ["2027-04-15", "2027-06-15", "2027-09-15", "2028-01-18"],
+      "penaltyEndDate": "2028-04-17",
+      "underpaymentRates": [["2027-01-01", 0.08], ["2027-04-01", null]]
+    },
+    "formLines": {
+      "source": "Form 1040 (2025 revision) line numbering",
+      "asOf": "2025-12-31",
+      "verified": false,
+      "wages": "1040 line 1z",
+      "taxExemptInterest": "1040 line 2a",
+      "taxableInterest": "1040 line 2b",
+      "qualifiedDividends": "1040 line 3a",
+      "ordinaryDividends": "1040 line 3b",
+      "iraGross": "1040 line 4a",
+      "iraTaxable": "1040 line 4b",
+      "pensionTaxable": "1040 line 5b",
+      "ssGross": "1040 line 6a",
+      "ssTaxable": "1040 line 6b",
+      "capitalGain": "1040 line 7",
+      "otherIncome": "1040 line 8 (Schedule 1)",
+      "totalIncome": "1040 line 9",
+      "adjustments": "1040 line 10 (Schedule 1)",
+      "agi": "1040 line 11",
+      "deduction": "1040 line 12",
+      "seniorDeduction": "1040 line 13b (Schedule 1-A)",
+      "nonItemizerCharity": "1040 line 12 (non-itemizer charitable)",
+      "totalDeductions": "1040 line 14",
+      "taxableIncome": "1040 line 15",
+      "incomeTax": "1040 line 16",
+      "niit": "Schedule 2 line 12 (Form 8960)",
+      "totalTax": "1040 line 24",
+      "withholding": "1040 line 25d",
+      "estimatedPayments": "1040 line 26",
+      "balance": "1040 line 37 / 34"
+    }
+  },
+  "kansas": {
+    "brackets": {
+      "source": "KDOR 2027 booklet (not yet published)",
+      "asOf": null,
+      "verified": false,
+      "note": "Do not assume 2027 matches 2026. Copy the 2026 values here only after KDOR confirms them.",
+      "single": null,
+      "mfj": null
+    },
+    "taxTable": {
+      "source": "KDOR Kansas Tax Table (band structure)",
+      "asOf": "2026-07-10",
+      "verified": false,
+      "maxIncome": 100000,
+      "zeroBelow": 25,
+      "inclusiveUpper": true,
+      "midpointOffset": 0.5,
+      "bands": [[25, 25], [50, 50]]
+    },
+    "standardDeduction": { "source": "KDOR 2027", "asOf": null, "verified": false, "single": null, "mfj": null },
+    "age65Additional": { "source": "KDOR 2027", "asOf": null, "verified": false, "single": null, "mfj": null },
+    "exemptions": { "source": "KDOR 2027", "asOf": null, "verified": false, "single": null, "mfj": null, "perDependent": null },
+    "itemized": {
+      "source": "KDOR 2026 Kansas Schedule A instructions (carried; confirm for 2027)",
+      "asOf": "2026-07-10",
+      "verified": false,
+      "medicalFloorPct": 0.075,
+      "charitableFloorPct": 0
+    },
+    "scheduleSLabels": {
+      "source": "KDOR 2026 Schedule S (carried; confirm for 2027)",
+      "asOf": "2026-07-10",
+      "verified": false,
+      "muniAddback": "Schedule S - State and municipal bond interest (non-Kansas)",
+      "otherAdditions": "Schedule S - Other additions",
+      "socialSecurity": "Schedule S - Social Security benefits",
+      "usgo": "Schedule S - Interest on U.S. Government obligations",
+      "otherSubtractions": "Schedule S - Other subtractions"
+    },
+    "modifications": {
+      "source": "K.S.A. 79-32,117 (carried; confirm for 2027)",
+      "asOf": "2026-07-10",
+      "verified": false,
+      "socialSecuritySubtractPct": 1
+    },
+    "otherStateCredit": {
+      "source": "KDOR Income Tax Booklet, K-40 line 13",
+      "asOf": "2026-07-10",
+      "verified": false,
+      "includesLocalTax": true
+    },
+    "estimatedTax": {
+      "source": "KDOR 2027 K-210 (not yet published)",
+      "asOf": null,
+      "verified": false,
+      "threshold": 500,
+      "safeHarborCurrentPct": 0.90,
+      "safeHarborPriorPct": 1.00,
+      "annualizationFactors": [4, 2.4, 1.5, 1],
+      "annualizedPcts": [0.225, 0.45, 0.675, 0.90],
+      "dueDates": ["2027-04-15", "2027-06-15", "2027-09-15", "2028-01-18"],
+      "penaltyEndDate": "2028-04-17",
+      "penaltyRates": [["2027-01-01", null]]
+    }
+  },
+  "missouri": {
+    "brackets": {
+      "source": "Missouri DOR 2027 tax chart (indexed annually; not yet published)",
+      "asOf": null,
+      "verified": false,
+      "chart": null
+    },
+    "standardDeduction": { "source": "Missouri DOR 2027 (mirrors federal)", "asOf": null, "verified": false, "single": null, "mfj": null },
+    "age65Additional": { "source": "Missouri DOR 2027", "asOf": null, "verified": false, "single": null, "mfj": null },
+    "federalTaxDeduction": {
+      "source": "RSMo 143.171 (not indexed; confirm still in effect)",
+      "asOf": "2025-12-31",
+      "verified": false,
+      "tiers": [[0, 0.35], [25001, 0.25], [50001, 0.15], [100001, 0.05], [125001, 0]],
+      "cap": { "single": 5000, "mfj": 10000 }
+    },
+    "modifications": {
+      "source": "Missouri DOR MO-A (carried; confirm for 2027)",
+      "asOf": "2025-12-31",
+      "verified": false,
+      "socialSecuritySubtractPct": 1,
+      "capitalGainSubtractPct": 1
+    },
+    "nonresident": {
+      "source": "Missouri DOR Form MO-NRI",
+      "asOf": "2025-12-31",
+      "verified": false,
+      "filingThreshold": 600
+    },
+    "estimatedTax": {
+      "source": "Missouri DOR MO-1040ES",
+      "asOf": null,
+      "verified": false,
+      "threshold": 100,
+      "safeHarborCurrentPct": 0.90,
+      "safeHarborPriorPct": 1.00
+    }
+  },
+  "kcmo": {
+    "rate": {
+      "source": "Kansas City, Missouri Code §68-381; RD-109 / RD-109NR",
+      "asOf": "2026-12-10",
+      "verified": false,
+      "rate": 0.01,
+      "standardWorkYear": 260
+    }
+  },
+  "irmaa": {
+    "source": "CMS fact sheet, 2027 Medicare Parts A & B Premiums and Deductibles (Nov 17, 2026)",
+    "asOf": "2026-11-17",
+    "verified": true,
+    "note": "Premiums for calendar 2027, set by 2025 MAGI.",
+    "premiumYear": 2027,
+    "lookbackYears": 2,
+    "tiers": [[0, 0, 209.40, 0], [112000, 224000, 293.10, 15.40], [141000, 282000, 418.80, 39.70], [177000, 354000, 544.40, 64.00], [212000, 424000, 670.00, 88.30], [500000, 750000, 711.80, 96.40]]
+  }
+}
+;
