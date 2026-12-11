@@ -50,7 +50,10 @@
         field({ key: 'rothConversion', label: 'Roth conversion amount', type: 'money', source: 'planning input / 1099-R code 2 or 7', note: 'The figure you are solving for. The Conversion planner tab appears once this is above zero.', rerender: true }),
         conv ? field({ key: 'conversionDate', label: 'Conversion date', type: 'date', note: 'Needed for the annualized estimated-tax method.' }) : null,
         field({ key: 'iraBasis', label: 'After-tax basis in your traditional IRAs', type: 'money', source: 'prior-year Form 8606 line 14', note: 'Leave blank if you never made nondeductible contributions.', rerender: true }),
-        field({ key: 'iraYearEndBalance', label: 'Dec 31 value of all your own traditional IRAs', type: 'money', source: 'year-end statements', note: 'Form 8606 line 6, needed when you have basis. Excludes inherited IRAs and 401(k)s.' }),
+        field({ key: 'iraBalanceBefore', label: 'Value of your own traditional IRAs before the conversion', type: 'money', source: 'current statements', note: 'Optional. Fill this in while planning: the Dec 31 value Form 8606 needs is then worked out as this minus the conversion and distributions, and follows the conversion amount as you change it. Excludes inherited IRAs and 401(k)s.', rerender: true }),
+        C.isBlank(inp.iraBalanceBefore)
+          ? field({ key: 'iraYearEndBalance', label: 'Dec 31 value of all your own traditional IRAs', type: 'money', source: 'year-end statements', note: 'Form 8606 line 6, needed when you have basis. Excludes inherited IRAs and 401(k)s. After the year ends, use the statement figure and clear the box above.' })
+          : h('div', { class: 'muted small' }, 'Dec 31 value of your own traditional IRAs (calculated): ' + api.fmt.money(C.normalizeInput(api.fullInput()).iraYearEndBalance)),
         field({ key: 'inheritedIraBalance', label: 'Inherited IRA balance', type: 'money', source: 'statement', note: 'Only used to check that a conversion is not drawn from an inherited IRA. Excluded from Form 8606.' }),
         field({ key: 'fedWithholding1099R', label: 'Federal tax withheld from distributions', type: 'money', source: '1099-R box 4' }),
         field({ key: 'stateWithholding1099R', label: 'Kansas tax withheld from distributions', type: 'money', source: '1099-R box 14' })

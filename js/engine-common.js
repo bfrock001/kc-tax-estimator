@@ -121,7 +121,7 @@
     'ksOtherAdditions', 'ksOtherSubtractions',
     'birthYear', 'birthMonth', 'spouseBirthYear', 'spouseBirthMonth', 'year'
   ];
-  var OPTIONAL_NUMERIC_KEYS = ['priorFedAgi', 'priorFedTax', 'priorKsTax', 'priorMoTax'];
+  var OPTIONAL_NUMERIC_KEYS = ['priorFedAgi', 'priorFedTax', 'priorKsTax', 'priorMoTax', 'iraBalanceBefore'];
 
   function defaultInput(year) {
     var o = {};
@@ -157,6 +157,9 @@
     NUMERIC_KEYS.forEach(function (k) { o[k] = num(raw[k] !== undefined ? raw[k] : o[k]); });
     if (isBlank(raw.hsaMonths)) o.hsaMonths = 12;
     OPTIONAL_NUMERIC_KEYS.forEach(function (k) { o[k] = isBlank(raw[k]) ? null : num(raw[k]); });
+    /* Form 8606 line 6 is the Dec 31 value AFTER the conversion and distributions. When the
+     * balance before them is given, derive it, so changing the conversion keeps it consistent. */
+    if (o.iraBalanceBefore !== null) o.iraYearEndBalance = pos(o.iraBalanceBefore - o.rothConversion - o.iraDist);
     o.filingStatus = fsKey(raw.filingStatus || o.filingStatus);
     o.holdings = (raw.holdings || []).map(function (h) {
       return {

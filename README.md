@@ -95,9 +95,9 @@ A year marked `scaffold` shows a warning banner on every tab until it is complet
 
 ## Running the tests
 
-The tests check every intermediate figure of 56 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
+The tests check every intermediate figure of 58 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
 
-- **In a browser:** open `tests/index.html`. The top line should say "56 passed, 0 failed".
+- **In a browser:** open `tests/index.html`. The top line should say "58 passed, 0 failed".
 - **With Node.js (optional):** `node tests/run-node.js`. Add `-v` to list every check. It also confirms no tax constant was typed into the program code.
 
 If you changed a number in the current year's tables and a test fails, that is expected only if the test was written with the old number; otherwise the failure points at the exact step that changed.

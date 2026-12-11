@@ -164,5 +164,17 @@
     input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 560000, interest: 40000, ksWithholding: 30000, realEstateTax: 10000, mortgageInterest: 30000 },
     expect: { itemizes: true, 'itemized.salt.cap': 11900, 'itemized.salt.deduction': 11900, 'niit.stateTaxAllocable': { approx: 595, tol: 0.01 },
       'niit.nii': { approx: 39405, tol: 0.01 }, 'niit.tax': { approx: 1497.39, tol: 0.01 } }
+  },
+  {
+    id: 56, name: 'Balance before the conversion gives the same Form 8606 result as the Dec 31 value', year: 2026, kind: 'federal',
+    note: 'Same facts as case 19 stated as balance before the conversion: 200,000 - 50,000 converted = 150,000 on December 31, so the ratio is 20,000 / 200,000 = 10% and 45,000 is taxable.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1962, rothConversion: 50000, iraBasis: 20000, iraBalanceBefore: 200000 },
+    expect: { 'form8606.yearEndBalance': 150000, 'form8606.ratio': 0.1, 'form8606.taxableConversion': 45000, 'form8606.remainingBasis': 15000 }
+  },
+  {
+    id: 57, name: 'Balance before the conversion also nets out an IRA distribution', year: 2026, kind: 'federal',
+    note: 'Balance before 200,000 less 50,000 converted and 10,000 distributed leaves 140,000 on December 31. Ratio 20,000 / (140,000 + 10,000 + 50,000) = 10%: 5,000 of the conversion and 1,000 of the distribution are tax-free, so 45,000 + 9,000 are taxable.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1962, rothConversion: 50000, iraDist: 10000, iraBasis: 20000, iraBalanceBefore: 200000 },
+    expect: { 'form8606.yearEndBalance': 140000, 'form8606.ratio': 0.1, 'form8606.taxableConversion': 45000, 'form8606.taxableDistribution': 9000 }
   }
 );
