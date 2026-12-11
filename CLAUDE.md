@@ -18,6 +18,7 @@ Static, browser-only federal + Kansas + Missouri + KCMO tax estimator. See READM
 - `exact: false` (Results) uses the published tax-table midpoint lookup below $100k; the planner and estimated-tax annualization use exact rates.
 - Inputs are normalized by `common.normalizeInput` (numbers may arrive as strings with `$`/commas). Ages come from birth year (age at Dec 31). Medicare months for IRMAA come from birth month.
 - Storage keys: `kcfe:v1:inputs` (`{currentYear, years:{Y: input}}`), `kcfe:v1:daylog` (`{Y: {date: entry}}`), `kcfe:v1:tableOverrides:Y` (full edited config), `kcfe:v1:ui`.
+- Hover help: `js/help.js` holds one entry per input (`what`, `where`, `effect`), shown by the (i) button that `api.field` adds beside each label (table headers call `TA.help.icon(key)`). Text takes config tokens (`{$path}` money, `{%path}` percent, `{#path}` number; `.*` = filing status), so no tax number is typed there. `node tests/run-node.js` fails if any input key in `js/ui*.js` has no entry or a token has no value in 2025/2026. A new input needs its help entry.
 - UI: `js/ui.js` is the core (state, api, Setup tab) and must load last; tab modules register in `TaxApp.tabs`. Typing never re-renders (focus); `rerender` fields redraw on change.
 
 ## Testing

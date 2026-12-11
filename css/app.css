@@ -54,6 +54,18 @@ details.card[open] > summary { margin-bottom: 0.6rem; }
 .field.check { flex-direction: row; align-items: flex-start; gap: 0.5rem; }
 .field.check input { margin-top: 0.25rem; }
 .field label { font-weight: 500; font-size: 0.9rem; }
+.lbl { display: flex; align-items: center; gap: 0.35rem; }
+.field.check .info-btn { margin-top: 0.2rem; }
+.info-btn { flex: none; width: 1.05rem; height: 1.05rem; padding: 0; border-radius: 50%; border: 1px solid var(--accent); background: transparent; color: var(--accent);
+  font: italic 700 0.7rem/1 Georgia, serif; cursor: help; display: inline-flex; align-items: center; justify-content: center; }
+.info-btn:hover, .info-btn:focus-visible { background: var(--accent); color: #fff; }
+.help-tip { position: fixed; z-index: 1000; max-width: 22rem; padding: 0.6rem 0.75rem; background: #1f2937; color: #f9fafb; border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); font-size: 0.8rem; line-height: 1.35; }
+.help-tip[hidden] { display: none; }
+.help-tip p { margin: 0 0 0.4rem; }
+.help-tip p:last-child { margin-bottom: 0; }
+.help-tip b { color: #93c5fd; }
+@media print { .info-btn, .help-tip { display: none !important; } }
 .help { font-size: 0.78rem; color: var(--muted); }
 .help .src { color: var(--accent); font-weight: 500; }
 .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.4rem 0; }

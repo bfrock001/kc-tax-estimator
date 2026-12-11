@@ -136,6 +136,8 @@
     field: field
   };
 
+  if (TA.help) TA.help.context = function () { return { cfg: cfg(), input: fullInput() }; };
+
   /* ---------- generic field ---------- */
   /* def: { key, label, source, note, type: money|int|text|date|select|check|pct, options:[[v,label]], rerender, get, set } */
   function field(def) {
@@ -164,8 +166,9 @@
         class: 'num' + (def.type === 'money' ? ' money' : ''), value: shown, placeholder: def.placeholder || (def.type === 'money' ? '0' : ''),
         on: { input: function (e) { onType(e.target.value); }, change: def.rerender ? function () { render(); } : null } });
     }
+    var info = TA.help ? TA.help.icon(def.help || def.key || def.id, def.label) : null;
     return h('div', { class: 'field' + (def.type === 'check' ? ' check' : '') + (def.wide ? ' wide' : '') },
-      def.type === 'check' ? [control, h('label', { for: id }, def.label)] : [h('label', { for: id }, def.label), control],
+      def.type === 'check' ? [control, h('label', { for: id }, def.label), info] : [h('span', { class: 'lbl' }, h('label', { for: id }, def.label), info), control],
       (def.source || def.note) ? h('div', { class: 'help' }, def.source ? h('span', { class: 'src' }, def.source) : null, def.source && def.note ? ' · ' : '', def.note || '') : null);
   }
 

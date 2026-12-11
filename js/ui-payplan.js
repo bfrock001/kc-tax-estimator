@@ -67,7 +67,7 @@
         h('td', null, h('button', { type: 'button', on: { click: function () { api.setDeep(function (s) { s.divLog.splice(i, 1); }, { rerender: true }); } } }, 'Remove')));
     }));
     if (log.length) card.appendChild(h('div', { class: 'table-scroll' }, h('table', { class: 'edit' },
-      h('thead', null, h('tr', null, ['Date received', 'Holding', 'Ordinary', 'Qualified', ''].map(function (x) { return h('th', null, x); }))), body)));
+      h('thead', null, h('tr', null, [['Date received', 'div.date'], ['Holding', 'div.name'], ['Ordinary', 'div.ordinary'], ['Qualified', 'div.qualified'], ['', null]].map(function (x) { return h('th', null, x[0], x[1] ? TA.help.icon(x[1], x[0]) : null); }))), body)));
     card.appendChild(h('div', { class: 'row' }, h('button', { type: 'button', on: { click: function () {
       api.setDeep(function (s) { s.divLog = s.divLog || []; s.divLog.push({ date: '', name: '', ordinary: '', qualified: '' }); }, { rerender: true });
     } } }, '+ Add dividend')));

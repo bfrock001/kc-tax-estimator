@@ -8,6 +8,7 @@ A planning tool that runs entirely in your web browser. It estimates:
 - **Kansas City, Missouri earnings tax** refund (RD-109 / RD-109NR) with a day log and a printable documentation packet.
 - **Roth conversion planner**: headroom to each threshold, a marginal-rate chart, and Medicare IRMAA tiers (information only).
 - **Estimated taxes**: Form 2210 regular vs annualized (Schedule AI) penalty, Kansas K-210, Missouri display.
+- **Hover help**: every input has a small (i) button. Hover it, tab to it, or tap it to see what the input is, where to find it, and how it affects your return.
 - **Payment planner**: a dated dividend log, a projection of the rest of the year, and the next federal and Kansas estimated payment (the penalty-free amount and the amount that covers the projected tax), plus a note on paying Kansas before December 31.
 
 It is an estimate for planning, not tax advice and not a substitute for filing.

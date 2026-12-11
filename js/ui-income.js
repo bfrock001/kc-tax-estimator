@@ -101,7 +101,7 @@
         field({ key: 'prescriptions', label: 'Prescriptions', type: 'money' }),
         field({ key: 'doctorOther', label: 'Doctors, hospital, lab, other out-of-pocket', type: 'money' })
       ].concat(mileRates.map(function (row, i) {
-        return field({ id: 'miles' + i, label: 'Medical miles, ' + row[0], type: 'int', note: row[1] == null ? 'Rate not yet published.' : (row[1] * 100).toFixed(1) + '¢ a mile',
+        return field({ id: 'miles' + i, help: 'miles', label: 'Medical miles, ' + row[0], type: 'int', note: row[1] == null ? 'Rate not yet published.' : (row[1] * 100).toFixed(1) + '¢ a mile',
           get: function () { return (inp.medicalMiles || [])[i]; },
           set: function (v) { api.setDeep(function (s) { s.medicalMiles = s.medicalMiles || []; s.medicalMiles[i] = v; }); } });
       }))));
@@ -161,7 +161,7 @@
       h('h4', null, 'Dividends, one row per fund or account'),
       h('p', { class: 'muted small' }, 'Ordinary = 1099-DIV box 1a; qualified = box 1b (part of 1a, never more); capital gain distributions = box 2a. USGO % is from the fund company\'s annual "U.S. government obligations" statement: that share of the ordinary dividend is subtracted for Kansas and Missouri. Tick "Treasury fund" for T-bill funds (SGOV and similar): their dividends are ordinary, never qualified.'),
       h('div', { class: 'table-scroll' }, h('table', { class: 'edit' },
-        h('thead', null, h('tr', null, ['Holding', 'Ordinary (1a)', 'Qualified (1b)', 'Cap. gain dist. (2a)', 'USGO %', 'Treasury fund', ''].map(function (x) { return h('th', null, x); }))),
+        h('thead', null, h('tr', null, [['Holding', 'h.name'], ['Ordinary (1a)', 'h.ordinary'], ['Qualified (1b)', 'h.qualified'], ['Cap. gain dist. (2a)', 'h.capGainDist'], ['USGO %', 'h.usgoPct'], ['Treasury fund', 'h.treasuryFund'], ['', null]].map(function (x) { return h('th', null, x[0], x[1] ? TA.help.icon(x[1], x[0]) : null); }))),
         tbody)),
       h('button', { type: 'button', on: { click: function () { api.setDeep(function (s) { s.holdings = s.holdings || []; s.holdings.push({ name: '', ordinary: '', qualified: '', capGainDist: '', usgoPct: '', treasuryFund: false }); }, { rerender: true }); } } }, '+ Add holding'));
   }
@@ -171,7 +171,7 @@
     var list = inp[key] || [];
     return h('div', { class: 'payments' }, h('h4', null, title),
       h('div', { class: 'table-scroll' }, h('table', { class: 'edit' },
-        h('thead', null, h('tr', null, h('th', null, 'Quarter'), h('th', null, 'Due'), h('th', null, 'Amount paid'), h('th', null, 'Date paid'))),
+        h('thead', null, h('tr', null, h('th', null, 'Quarter'), h('th', null, 'Due'), h('th', null, 'Amount paid', TA.help.icon('est.amount', 'Amount paid')), h('th', null, 'Date paid', TA.help.icon('est.date', 'Date paid')))),
         h('tbody', null, [0, 1, 2, 3].map(function (i) {
           var p = list[i] || { amount: '', date: '' };
           function upd(k, v) { api.setDeep(function (s) { s[key] = s[key] || [{}, {}, {}, {}]; s[key][i] = Object.assign({ amount: '', date: '' }, s[key][i] || {}); s[key][i][k] = v; }); }
