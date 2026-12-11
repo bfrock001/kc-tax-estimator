@@ -171,7 +171,7 @@
 
   /* ---------- tabs ---------- */
   TA.tabs = TA.tabs || {};
-  var ORDER = ['setup', 'income', 'results', 'planner', 'estimated', 'kcmo', 'tables'];
+  var ORDER = ['setup', 'income', 'results', 'planner', 'estimated', 'payplan', 'kcmo', 'tables'];
 
   function visibleTabs() {
     var inp = state.input;
@@ -179,7 +179,7 @@
       var t = TA.tabs[id];
       if (!t) return false;
       if (id === 'planner') return C.num(inp.rothConversion) > 0 || state.ui.showPlanner;
-      if (id === 'estimated') return !!inp.paysEstimates;
+      if (id === 'estimated' || id === 'payplan') return !!inp.paysEstimates;
       if (id === 'kcmo') return !!inp.worksInKCMO;
       return true;
     });

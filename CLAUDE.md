@@ -14,6 +14,7 @@ Static, browser-only federal + Kansas + Missouri + KCMO tax estimator. See READM
 
 - Engines are pure: `computeFederal(input, cfg, {exact})`, `computeMissouri(input, fed, cfg)`, `computeKcmo(input, cfg)`, `computeKansas(input, fed, cfg, {moTax, moSourceIncome, kcmoCreditable})`, `computeEstimated(input, cfg, results)`. Each returns named intermediates plus `warnings: [{level, code, message}]`.
 - Order: federal → Missouri → KCMO → Kansas (Kansas credit includes MO tax and unrefunded KCMO tax). `engine-planner.js` `computeAll` orchestrates; it also has headroom (bisection on conversion amount), chart, marginal, IRMAA.
+- `engine-payplan.js` `compute(input, cfg, asOfIso)` projects the dividend log (`divLog`, `divProj`) into a full-year input, reruns `computeAll`, and returns the next federal and Kansas payment from the estimated-tax rows. `ui-payplan.js` is its tab (shown with `paysEstimates`). Test cases use `kind: 'payplan'` with `asOf`.
 - `exact: false` (Results) uses the published tax-table midpoint lookup below $100k; the planner and estimated-tax annualization use exact rates.
 - Inputs are normalized by `common.normalizeInput` (numbers may arrive as strings with `$`/commas). Ages come from birth year (age at Dec 31). Medicare months for IRMAA come from birth month.
 - Storage keys: `kcfe:v1:inputs` (`{currentYear, years:{Y: input}}`), `kcfe:v1:daylog` (`{Y: {date: entry}}`), `kcfe:v1:tableOverrides:Y` (full edited config), `kcfe:v1:ui`.

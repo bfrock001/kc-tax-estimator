@@ -8,6 +8,7 @@ A planning tool that runs entirely in your web browser. It estimates:
 - **Kansas City, Missouri earnings tax** refund (RD-109 / RD-109NR) with a day log and a printable documentation packet.
 - **Roth conversion planner**: headroom to each threshold, a marginal-rate chart, and Medicare IRMAA tiers (information only).
 - **Estimated taxes**: Form 2210 regular vs annualized (Schedule AI) penalty, Kansas K-210, Missouri display.
+- **Payment planner**: a dated dividend log, a projection of the rest of the year, and the next federal and Kansas estimated payment (the penalty-free amount and the amount that covers the projected tax), plus a note on paying Kansas before December 31.
 
 It is an estimate for planning, not tax advice and not a substitute for filing.
 
@@ -34,6 +35,7 @@ Each person uses their own copy in their own browser. Two people sharing one bro
 | Results | Line-by-line federal, Missouri and Kansas returns with the worksheets behind them, and every warning. |
 | Conversion planner | Appears once a Roth conversion is entered (or switch it on in Setup). |
 | Estimated taxes | Appears if you tick "I pay quarterly estimated taxes". |
+| Payment planner | Appears with Estimated taxes. Log dividends as they arrive; it says what to pay next. |
 | KCMO earnings tax | Appears if you work inside Kansas City, Missouri city limits. |
 | Tax tables | Every rate and threshold, editable, with its source and date. |
 
@@ -93,9 +95,9 @@ A year marked `scaffold` shows a warning banner on every tab until it is complet
 
 ## Running the tests
 
-The tests check every intermediate figure of 44 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
+The tests check every intermediate figure of 56 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
 
-- **In a browser:** open `tests/index.html`. The top line should say "44 passed, 0 failed".
+- **In a browser:** open `tests/index.html`. The top line should say "56 passed, 0 failed".
 - **With Node.js (optional):** `node tests/run-node.js`. Add `-v` to list every check. It also confirms no tax constant was typed into the program code.
 
 If you changed a number in the current year's tables and a test fails, that is expected only if the test was written with the old number; otherwise the failure points at the exact step that changed.

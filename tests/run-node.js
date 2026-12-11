@@ -12,8 +12,9 @@ var files = [
   'tax-years/2025.js', 'tax-years/2026.js', 'tax-years/2027.js',
   'js/engine-common.js', 'js/tables.js', 'js/engine-federal.js', 'js/engine-missouri.js', 'js/engine-kansas.js',
   'js/engine-kcmo.js', 'js/engine-estimated.js', 'js/engine-planner.js',
+  'js/engine-payplan.js',
   'tests/harness.js', 'tests/cases-federal.js', 'tests/cases-kansas.js', 'tests/cases-missouri.js',
-  'tests/cases-kcmo.js', 'tests/cases-estimated.js'
+  'tests/cases-kcmo.js', 'tests/cases-estimated.js', 'tests/cases-payplan.js'
 ];
 var sandbox = { console: console };
 sandbox.globalThis = sandbox;

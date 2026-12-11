@@ -142,6 +142,8 @@
     o.fedEst = [0, 1, 2, 3].map(function () { return { amount: 0, date: '' }; });
     o.ksEst = [0, 1, 2, 3].map(function () { return { amount: 0, date: '' }; });
     o.conversionDate = '';
+    o.divLog = [];
+    o.divProj = { mode: 'pace', remOrdinary: '', remQualified: '' };
     o.alloc = {};
     o.kcmo = { box18Mode: 'full', partialStart: '', employeeName: '', employerName: '', employerAddress: '', officeAddress: '', jobTitle: '' };
     o.dayLog = {};
@@ -162,6 +164,11 @@
         capGainDist: num(h.capGainDist), usgoPct: clamp(num(h.usgoPct), 0, 100), treasuryFund: !!h.treasuryFund
       };
     });
+    o.divLog = (raw.divLog || []).map(function (e) {
+      return { date: (e && e.date) || '', name: (e && e.name) || '', ordinary: num(e && e.ordinary), qualified: num(e && e.qualified) };
+    });
+    var dp = raw.divProj || {};
+    o.divProj = { mode: ['pace', 'none', 'manual'].indexOf(dp.mode) !== -1 ? dp.mode : 'pace', remOrdinary: num(dp.remOrdinary), remQualified: num(dp.remQualified) };
     o.medicalMiles = (raw.medicalMiles || []).map(num);
     ['fedEst', 'ksEst'].forEach(function (k) {
       var src = raw[k] || [];

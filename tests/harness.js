@@ -1,6 +1,7 @@
 /* Test harness shared by tests/index.html (browser) and tests/run-node.js (node).
  * A case is a plain object; adding one needs no new code:
- *   { id, name, year, kind: 'federal'|'all'|'kcmo'|'planner', exact: true|false,
+ *   { id, name, year, kind: 'federal'|'all'|'kcmo'|'planner'|'payplan', exact: true|false,
+ *     asOf: 'YYYY-MM-DD',                    // payplan only: the date the plan is run as of
  *     patch: { 'config.path': value },       // test-only config values, e.g. for a scaffold year
  *     input: { ...input fields..., dayLogPattern: [...] },
  *     expect: { 'result.path': 123.45 | true | 'text' | {gt: n} | {lt: n} | {same: 'other.path'} },
@@ -61,6 +62,7 @@
           marginal: TA.planner.marginal(inp, p.cfg, true)
         };
       }
+      case 'payplan': return TA.enginePayplan.compute(p.input, p.cfg, tc.asOf);
       default: throw new Error('Unknown kind ' + tc.kind);
     }
   }
