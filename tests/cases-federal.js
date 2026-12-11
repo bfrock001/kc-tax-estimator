@@ -88,11 +88,11 @@
     expect: { 'niit.nii': 30000, 'niit.excess': 20000, 'niit.base': 20000, 'niit.tax': 760 }
   },
   {
-    id: 14, name: 'Itemized just above the standard deduction: automatic choice', year: 2026, kind: 'federal',
-    note: 'Real estate 6,000 + mortgage 25,000 + charity 2,000 - 0.5% x 150,000 (750) = 32,250 > 32,200.',
-    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 150000, realEstateTax: 6000, mortgageInterest: 25000, charityCash: 2000 },
-    expect: { 'itemized.salt.deduction': 6000, 'itemized.charity.floor': 750, 'itemized.charity.deduction': 1250, 'itemized.total': 32250,
-      itemizes: true, deduction: 32250, deductionMargin: 50, nonItemizerCharity: 0, taxableIncome: 117750 }
+    id: 14, name: 'Itemized just above the standard deduction plus the non-itemizer gift deduction: automatic choice', year: 2026, kind: 'federal',
+    note: 'Real estate 6,000 + mortgage 28,000 + charity 2,000 - 0.5% x 150,000 (750) = 35,250. The standard side is 32,200 + 2,000 non-itemizer cash gifts = 34,200, so itemizing wins by 1,050.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 150000, realEstateTax: 6000, mortgageInterest: 28000, charityCash: 2000 },
+    expect: { 'itemized.salt.deduction': 6000, 'itemized.charity.floor': 750, 'itemized.charity.deduction': 1250, 'itemized.total': 35250,
+      itemizes: true, deduction: 35250, deductionMargin: 1050, nonItemizerCharity: 0, taxableIncome: 114750 }
   },
   {
     id: 15, name: 'Medical expenses just below the 7.5% floor', year: 2026, kind: 'federal',
@@ -151,6 +151,12 @@
     note: 'Same income, but only 20,000 of state tax and nothing else to itemize: 20,000 < 32,200 standard, so no deduction and no line 9b. NII stays 40,000; NIIT 3.8% x 40,000 = 1,520.',
     input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 260000, interest: 40000, ksWithholding: 20000 },
     expect: { itemizes: false, 'niit.stateTaxAllocable': 0, 'niit.nii': 40000, 'niit.tax': 1520 }
+  },
+  {
+    id: 48, name: 'Itemized above the standard deduction but below standard plus the non-itemizer gift deduction', year: 2026, kind: 'federal',
+    note: 'Itemized 6,000 + 25,000 + (2,000 - 750) = 32,250 beats the 32,200 standard deduction by 50, but the standard side also gets the 2,000 non-itemizer cash-gift deduction (34,200). Standard wins: taxable 150,000 - 32,200 - 2,000 = 115,800. Margin 32,250 - 34,200 = -1,950.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 150000, realEstateTax: 6000, mortgageInterest: 25000, charityCash: 2000 },
+    expect: { 'itemized.total': 32250, itemizes: false, deduction: 32200, deductionMargin: -1950, nonItemizerCharity: 2000, taxableIncome: 115800 }
   },
   {
     id: 46, name: 'NIIT line 9b: only the part of the state tax the SALT cap allows', year: 2026, kind: 'federal',

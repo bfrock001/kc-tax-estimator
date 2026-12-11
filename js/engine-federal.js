@@ -226,9 +226,13 @@
     r.itemized = it;
 
     /* ---- Step 9: larger of standard or itemized, automatically ---- */
-    r.itemizes = it.total > sd.total;
+    /* The non-itemizer cash-gift deduction is allowed only with the standard deduction, so it counts
+     * on the standard side of the comparison. */
+    var nonItemCap = cc.nonItemizer[fs] || 0;
+    var nonItemAvailable = Math.min(ch.cash, nonItemCap);
+    r.itemizes = it.total > sd.total + nonItemAvailable;
     r.deduction = r.itemizes ? it.total : sd.total;
-    r.deductionMargin = it.total - sd.total;
+    r.deductionMargin = it.total - sd.total - nonItemAvailable;
 
     /* ---- Step 10: senior deduction (Schedule 1-A), per qualifying person ---- */
     var sen = { perPerson: [], total: 0 };
@@ -250,8 +254,7 @@
     r.senior = sen;
 
     /* ---- Step 11: non-itemizer charitable deduction (cash only) ---- */
-    var nonItemCap = cc.nonItemizer[fs] || 0;
-    r.nonItemizerCharity = !r.itemizes ? Math.min(ch.cash, nonItemCap) : 0;
+    r.nonItemizerCharity = !r.itemizes ? nonItemAvailable : 0;
 
     /* ---- Step 12: taxable income ---- */
     r.totalDeductions = r.deduction + sen.total + r.nonItemizerCharity;
