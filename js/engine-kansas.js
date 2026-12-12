@@ -48,8 +48,17 @@
     sub.usgoDirect = u.direct;                   // U.S. savings bonds, T-bills (1099-INT box 3)
     sub.usgoFunds = u.funds;                     // fund dividends x published USGO percentage
     sub.usgo = u.total;
+    /* First-time home buyer savings account (Schedule FHBS): contributions, up to the annual limit. */
+    sub.homeBuyerEntered = inp.ksFthbContribution;
+    sub.homeBuyer = 0;
+    if (inp.ksFthbContribution > 0) {
+      var fhbs = need(cfg, 'kansas.firstTimeHomeBuyer.annualLimit.' + fs);
+      sub.homeBuyerLimit = fhbs;
+      sub.homeBuyer = Math.min(inp.ksFthbContribution, fhbs);
+      if (inp.ksFthbContribution > fhbs) warnings.push({ level: 'warn', code: 'ks-fthb-over-limit', message: 'First-time home buyer account contributions of $' + Math.round(inp.ksFthbContribution) + ' are above the Kansas annual limit of $' + Math.round(fhbs) + ' for this filing status. Only $' + Math.round(fhbs) + ' is subtracted.' });
+    }
     sub.other = inp.ksOtherSubtractions;
-    sub.total = sub.socialSecurity + sub.usgo + sub.other;
+    sub.total = sub.socialSecurity + sub.usgo + sub.homeBuyer + sub.other;
     r.subtractions = sub;
 
     r.modificationNet = add.total - sub.total;   // K-40 line 2
@@ -125,6 +134,7 @@
       { form: r.labels.otherAdditions, label: 'Other additions', value: add.other },
       { form: r.labels.socialSecurity, label: 'Subtraction: Social Security in federal AGI', value: sub.socialSecurity },
       { form: r.labels.usgo, label: 'Subtraction: U.S. Government obligation interest', value: sub.usgo },
+      { form: 'Schedule FHBS', label: 'Subtraction: first-time home buyer savings account contributions', value: sub.homeBuyer },
       { form: r.labels.otherSubtractions, label: 'Other subtractions', value: sub.other },
       { form: 'K-40 line 2', label: 'Net modifications from Schedule S', value: r.modificationNet },
       { form: 'K-40 line 3', label: 'Kansas adjusted gross income', value: r.kagi },

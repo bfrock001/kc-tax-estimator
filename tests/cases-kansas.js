@@ -57,5 +57,24 @@
     input: { filingStatus: 'single', birthYear: 2000, wages: 80000, moWages: 80000, workState: 'MO', worksInKCMO: true, localWagesKCMO: 80000, kcmoWithheld: 800 },
     expect: { 'fed.incomeTax': 8770, 'mo.moTax': 2760.9795, 'kcmo.creditableTax': 800, 'ks.tax': 3664.313, 'ks.credit.moTax': 2760.9795,
       'ks.credit.kcmoTax': 800, 'ks.credit.paid': 3560.9795, 'ks.credit.credit': 3560.9795, 'ks.credit.limited': false, 'ks.taxAfterCredits': 103.3335 }
+  },
+  {
+    id: 68, name: 'First-time home buyer account contribution subtracted (single, at the annual limit)', year: 2026, kind: 'all',
+    note: 'Wages 60,000 = federal AGI (the contribution is not a federal deduction). Subtract 3,000: KAGI 57,000. Taxable 57,000 - 3,605 - 9,160 = 44,235. Tax 23,000 x 5.2% + 21,235 x 5.58% = 1,196 + 1,184.913 = 2,380.913.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 60000, ksFthbContribution: 3000 },
+    expect: { 'fed.agi': 60000, 'ks.subtractions.homeBuyer': 3000, 'ks.subtractions.homeBuyerLimit': 3000, 'ks.kagi': 57000, 'ks.taxableIncome': 44235, 'ks.tax': 2380.913 }
+  },
+  {
+    id: 69, name: 'First-time home buyer account contribution above the annual limit is capped and warned', year: 2026, kind: 'all',
+    note: 'Single, 4,000 contributed but the annual limit is 3,000, so only 3,000 is subtracted. Same result as the case above (KAGI 57,000, tax 2,380.913) plus a warning.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 60000, ksFthbContribution: 4000 },
+    expect: { 'ks.subtractions.homeBuyerEntered': 4000, 'ks.subtractions.homeBuyer': 3000, 'ks.kagi': 57000, 'ks.tax': 2380.913 },
+    warnings: ['ks-fthb-over-limit']
+  },
+  {
+    id: 70, name: 'First-time home buyer account contribution, married filing jointly, under the joint limit', year: 2026, kind: 'all',
+    note: 'Joint limit is 6,000; 5,000 is fully subtracted. Wages 90,000 = federal AGI. KAGI 85,000. Taxable 85,000 - 8,240 - 18,320 = 58,440. Tax 46,000 x 5.2% + 12,440 x 5.58% = 2,392 + 694.152 = 3,086.152.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1982, wages: 90000, ksFthbContribution: 5000 },
+    expect: { 'fed.agi': 90000, 'ks.subtractions.homeBuyer': 5000, 'ks.subtractions.homeBuyerLimit': 6000, 'ks.kagi': 85000, 'ks.taxableIncome': 58440, 'ks.tax': 3086.152 }
   }
 );

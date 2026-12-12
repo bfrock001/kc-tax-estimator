@@ -16,7 +16,7 @@
     'healthPremiums', 'ltcPremiumsYou', 'ltcPremiumsSpouse', 'dentalVision', 'prescriptions', 'doctorOther',
     'realEstateTax', 'stateLocalIncomeTaxManual', 'saltPriorYearPaid', 'personalPropertyTax', 'mortgageInterest',
     'mortgageInsurance', 'charityCash', 'charityNonCash', 'moWages', 'ksWages', 'localWagesKCMO',
-    'ksWithholding', 'moWithholding', 'kcmoWithheld', 'stateWithholding1099R', 'ksOtherAdditions', 'ksOtherSubtractions'];
+    'ksWithholding', 'moWithholding', 'kcmoWithheld', 'stateWithholding1099R', 'ksOtherAdditions', 'ksOtherSubtractions', 'ksFthbContribution'];
 
   /* Income lines the user may allocate by period in the UI. Everything else spreads evenly. */
   var ALLOCATABLE = ['wages', 'pension', 'plan401k', 'iraDist', 'inheritedIraDist', 'rothConversion', 'interest',

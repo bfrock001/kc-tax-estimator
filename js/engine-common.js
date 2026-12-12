@@ -118,7 +118,7 @@
     'healthPremiums', 'ltcPremiumsYou', 'ltcPremiumsSpouse', 'dentalVision', 'prescriptions', 'doctorOther',
     'realEstateTax', 'stateLocalIncomeTaxManual', 'saltPriorYearPaid', 'personalPropertyTax',
     'mortgageInterest', 'mortgageInsurance', 'charityCash', 'charityNonCash',
-    'ksOtherAdditions', 'ksOtherSubtractions',
+    'ksOtherAdditions', 'ksOtherSubtractions', 'ksFthbContribution',
     'birthYear', 'birthMonth', 'spouseBirthYear', 'spouseBirthMonth', 'year'
   ];
   var OPTIONAL_NUMERIC_KEYS = ['priorFedAgi', 'priorFedTax', 'priorKsTax', 'priorMoTax', 'iraBalanceBefore'];

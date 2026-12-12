@@ -23,7 +23,7 @@
     { title: 'Social Security taxability thresholds', paths: ['federal.socialSecurity'] },
     { title: 'HSA limits and catch-up', paths: ['federal.hsa'] },
     { title: 'Capital loss limit', paths: ['federal.capitalLoss'] },
-    { title: 'Kansas brackets, deductions and exemptions', paths: ['kansas.brackets', 'kansas.taxTable', 'kansas.standardDeduction', 'kansas.age65Additional', 'kansas.exemptions', 'kansas.itemized', 'kansas.modifications', 'kansas.otherStateCredit'] },
+    { title: 'Kansas brackets, deductions and exemptions', paths: ['kansas.brackets', 'kansas.taxTable', 'kansas.standardDeduction', 'kansas.age65Additional', 'kansas.exemptions', 'kansas.firstTimeHomeBuyer', 'kansas.itemized', 'kansas.modifications', 'kansas.otherStateCredit'] },
     { title: 'Kansas Schedule S line labels', paths: ['kansas.scheduleSLabels'] },
     { title: 'Kansas estimated tax (K-40ES / K-210)', paths: ['kansas.estimatedTax'] },
     { title: 'Missouri brackets, deductions and federal tax deduction', paths: ['missouri.brackets', 'missouri.standardDeduction', 'missouri.age65Additional', 'missouri.federalTaxDeduction', 'missouri.modifications', 'missouri.nonresident', 'missouri.estimatedTax'] },
@@ -135,6 +135,7 @@
       'federal.hsa.limit.self', 'federal.hsa.limit.family', 'federal.capitalLoss.annualLimit.single', 'federal.capitalLoss.annualLimit.mfj',
       'federal.estimatedTax.safeHarborCurrentPct', 'federal.estimatedTax.safeHarborPriorPct',
       'kansas.standardDeduction.single', 'kansas.standardDeduction.mfj', 'kansas.exemptions.single', 'kansas.exemptions.mfj',
+      'kansas.firstTimeHomeBuyer.annualLimit.single', 'kansas.firstTimeHomeBuyer.annualLimit.mfj',
       'kansas.estimatedTax.threshold', 'missouri.standardDeduction.single', 'missouri.standardDeduction.mfj',
       'kcmo.rate.rate', 'kcmo.rate.standardWorkYear'
     ];

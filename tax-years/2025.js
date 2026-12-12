@@ -205,6 +205,14 @@
       "mfj": 18320,
       "perDependent": 2320
     },
+    "firstTimeHomeBuyer": {
+      "source": "KDOR Schedule FHBS instructions (Rev. 5-2-25); K.S.A. 58-4901 et seq.",
+      "asOf": "2025-05-02",
+      "verified": true,
+      "note": "Contributions to a first-time home buyer savings account are a Kansas Schedule S subtraction, up to the annual limit per account. Lifetime contributions are capped (and the account balance at $50,000); the tool does not track prior years.",
+      "annualLimit": { "single": 3000, "mfj": 6000 },
+      "lifetimeLimit": { "single": 24000, "mfj": 48000 }
+    },
     "itemized": {
       "source": "KDOR 2025 Kansas Schedule A instructions",
       "asOf": "2025-12-31",

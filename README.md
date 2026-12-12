@@ -3,7 +3,7 @@
 A planning tool that runs entirely in your web browser. It estimates:
 
 - **Federal** Form 1040 (single or married filing jointly), including Social Security taxability, capital gains stacking, the senior deduction, the SALT cap, Form 8606 basis, NIIT and the capital loss carryover.
-- **Kansas** K-40 (resident), including Schedule S modifications, Kansas itemizing on its own rules, and the credit for tax paid to Missouri and to Kansas City, Missouri.
+- **Kansas** K-40 (resident), including Schedule S modifications (with the first-time home buyer savings account subtraction), Kansas itemizing on its own rules, and the credit for tax paid to Missouri and to Kansas City, Missouri.
 - **Missouri** MO-1040 nonresident with MO-A and MO-NRI.
 - **Kansas City, Missouri earnings tax** refund (RD-109 / RD-109NR) from two typed day counts. There is no day log or documentation packet; the filer keeps his own records.
 - **Roth conversion planner**: headroom to each threshold, a marginal-rate chart, and Medicare IRMAA tiers (information only).
@@ -96,9 +96,9 @@ A year marked `scaffold` shows a warning banner on every tab until it is complet
 
 ## Running the tests
 
-The tests check every intermediate figure of 68 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
+The tests check every intermediate figure of 71 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
 
-- **In a browser:** open `tests/index.html`. The top line should say "68 passed, 0 failed".
+- **In a browser:** open `tests/index.html`. The top line should say "71 passed, 0 failed".
 - **With Node.js (optional):** `node tests/run-node.js`. Add `-v` to list every check. It also confirms no tax constant was typed into the program code.
 
 If you changed a number in the current year's tables and a test fails, that is expected only if the test was written with the old number; otherwise the failure points at the exact step that changed.

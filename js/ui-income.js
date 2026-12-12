@@ -126,7 +126,9 @@
       ]));
 
       if (route.kansas) {
-        el.appendChild(section('Kansas: other modifications', 'Rare. Social Security, U.S. obligation interest and municipal bond interest are handled automatically from the fields above.', [
+        el.appendChild(section('Kansas: other modifications', 'Social Security, U.S. obligation interest and municipal bond interest are handled automatically from the fields above.', [
+          field({ key: 'ksFthbContribution', label: 'First-time home buyer savings account contributions', type: 'money', source: 'Kansas Schedule FHBS',
+            note: C.num(C.get(cfg, 'kansas.firstTimeHomeBuyer.annualLimit.' + inp.filingStatus)) > 0 ? 'Kansas subtracts up to $' + C.num(C.get(cfg, 'kansas.firstTimeHomeBuyer.annualLimit.' + inp.filingStatus)).toLocaleString('en-US') + ' a year per account. Not a federal deduction.' : 'Kansas-only subtraction. Not a federal deduction.' }),
           field({ key: 'ksOtherAdditions', label: 'Other Kansas additions', type: 'money', source: (C.get(cfg, 'kansas.scheduleSLabels.otherAdditions') || 'Schedule S') }),
           field({ key: 'ksOtherSubtractions', label: 'Other Kansas subtractions', type: 'money', source: (C.get(cfg, 'kansas.scheduleSLabels.otherSubtractions') || 'Schedule S') })
         ], false));

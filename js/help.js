@@ -96,6 +96,7 @@
     ack8283: { what: 'Your confirmation that you will file Form 8283 for non-cash gifts.', where: 'The form is filed with your return.', effect: 'Clears a warning only. It does not change the tax.' },
 
     /* ---------- Kansas ---------- */
+    ksFthbContribution: { what: 'Money you put into a Kansas first-time home buyer savings account this year.', where: 'Your bank statements for the account and Kansas Schedule FHBS.', effect: 'Kansas subtracts it from income, up to {$kansas.firstTimeHomeBuyer.annualLimit.*} a year per account for your filing status (lifetime contributions are capped at {$kansas.firstTimeHomeBuyer.lifetimeLimit.*}, which this tool does not track). Lowers Kansas tax only; there is no federal deduction. Amounts above the annual limit are ignored with a warning.' },
     ksOtherAdditions: { what: 'Kansas additions not covered elsewhere.', where: 'Kansas Schedule S.', effect: 'Increases Kansas income, and so Kansas tax.' },
     ksOtherSubtractions: { what: 'Kansas subtractions not covered elsewhere.', where: 'Kansas Schedule S.', effect: 'Reduces Kansas income, and so Kansas tax.' },
 
