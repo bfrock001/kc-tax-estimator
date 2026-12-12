@@ -341,5 +341,33 @@
     input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, holdings: [{ name: 'Fund A', ordinary: 5000, qualified: 4600, qualMode: 'pct' }] },
     expect: { qualifiedDividends: 5000 },
     warnings: ['qualified-pct-over-100']
+  },
+  {
+    id: 93, name: 'REIT dividends and foreign tax typed on holdings add into the totals', year: 2026, kind: 'federal',
+    note: 'Two funds: 10,000 ordinary / 4,000 qualified; REIT 1,000 + 2,000 = 3,000; foreign tax 200 + 250 = 450. Same return as cases 73 and 76: QBI 600, taxable 77,200, tax 8,288, less 450 credit = 7,838.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000,
+      holdings: [{ name: 'Fund A', ordinary: 6000, qualified: 4000, reit: 1000, foreignTax: 200 }, { name: 'Fund B', ordinary: 4000, qualified: 0, reit: '2,000', foreignTax: 250 }] },
+    expect: { 'qbi.reitDividends': 3000, 'qbi.deduction': 600, incomeTax: 8288, credits: 450, totalTax: 7838 }
+  },
+  {
+    id: 94, name: 'Per-holding REIT and foreign tax replace the single totals', year: 2026, kind: 'federal',
+    note: 'Single boxes 9,999 and 500 are ignored because the rows carry 300 and 100.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, section199aDividends: 9999, foreignTaxPaid: 500,
+      holdings: [{ name: 'Fund A', ordinary: 1000, reit: 300, foreignTax: 100 }] },
+    expect: { 'qbi.reitDividends': 300, 'foreignTax.paid': 100 }
+  },
+  {
+    id: 95, name: 'Holdings without REIT or foreign figures keep the single totals', year: 2026, kind: 'federal',
+    note: 'Rows have neither column filled, so 300 and 100 from the single boxes count.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, section199aDividends: 300, foreignTaxPaid: 100,
+      holdings: [{ name: 'Fund A', ordinary: 1000 }] },
+    expect: { 'qbi.reitDividends': 300, 'foreignTax.paid': 100 }
+  },
+  {
+    id: 96, name: 'REIT dividends larger than the holding ordinary dividends are flagged', year: 2026, kind: 'federal',
+    note: 'Box 5 is part of box 1a: 2,000 against 1,000 ordinary is an entry error.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, holdings: [{ name: 'Fund A', ordinary: 1000, reit: 2000 }] },
+    expect: { ordinaryDividends: 1000 },
+    warnings: ['reit-gt-ordinary']
   }
 );

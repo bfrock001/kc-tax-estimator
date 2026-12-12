@@ -70,9 +70,9 @@
         field({ key: 'ltGain', label: 'Long-term capital gain (loss)', type: 'money', source: '1099-B / Schedule D', note: 'Excluding capital gain distributions, which go under Dividends above.' }),
         field({ key: 'stCarryover', label: 'Short-term capital loss carryover from last year', type: 'money', source: 'prior-year Capital Loss Carryover Worksheet line 8' }),
         field({ key: 'ltCarryover', label: 'Long-term capital loss carryover from last year', type: 'money', source: 'prior-year Capital Loss Carryover Worksheet line 13' }),
-        field({ key: 'section199aDividends', label: 'Section 199A dividends (REIT)', type: 'money', source: '1099-DIV box 5 · last year: Form 8995 line 6', note: 'Already inside the ordinary dividends above. Earns the ' + api.fmt.pct(C.get(cfg, 'federal.qbi.rate'), 0) + ' deduction.' }),
-        field({ key: 'foreignTaxPaid', label: 'Foreign tax paid', type: 'money', source: '1099-DIV box 7 / 1099-INT box 6 · last year: Schedule 3 line 1, Form 1116 line 9', note: 'Passive foreign tax on funds and stocks. Becomes a credit.', rerender: true }),
-        C.num(inp.foreignTaxPaid) > C.num(C.get(cfg, 'federal.foreignTaxCredit.directLimit.' + (mfj ? 'mfj' : 'single')))
+        showSingle(inp, 'section199aDividends', 'reit') ? field({ key: 'section199aDividends', label: 'Section 199A dividends (REIT)', type: 'money', source: '1099-DIV box 5 · last year: Form 8995 line 6', note: 'Already inside the ordinary dividends above. Earns the ' + api.fmt.pct(C.get(cfg, 'federal.qbi.rate'), 0) + ' deduction.' }) : null,
+        showSingle(inp, 'foreignTaxPaid', 'foreignTax') ? field({ key: 'foreignTaxPaid', label: 'Foreign tax paid', type: 'money', source: '1099-DIV box 7 / 1099-INT box 6 · last year: Schedule 3 line 1, Form 1116 line 9', note: 'Passive foreign tax on funds and stocks. Becomes a credit.', rerender: true }) : null,
+        C.normalizeInput(api.fullInput()).foreignTaxPaid > C.num(C.get(cfg, 'federal.foreignTaxCredit.directLimit.' + (mfj ? 'mfj' : 'single')))
           ? field({ key: 'foreignSourceIncome', label: 'Foreign-source income', type: 'money', source: 'broker\'s foreign tax summary · last year: Form 1116 line 15', note: 'Needed to check the Form 1116 limit. Foreign tax above $' + C.num(C.get(cfg, 'federal.foreignTaxCredit.directLimit.' + (mfj ? 'mfj' : 'single'))) + ' requires that form.' })
           : null,
         field({ key: 'otherIncome', label: 'Other taxable income', type: 'money', source: 'Schedule 1', note: 'Catch-all for small items (e.g. a taxable state refund).' })
@@ -153,6 +153,13 @@
       el.appendChild(h('p', { class: 'muted small' }, 'Not modeled (no fields on purpose): AMT, self-employment, rental, K-1s, foreign income, dependents and credits, education, energy credits, head of household and married filing separately, kiddie tax, NOLs, other states, part-year residency, RMD calculation.'));
     }
   };
+
+  /* The single REIT and foreign tax boxes serve Simple totals. By holding has columns instead,
+   * so there they show only for a figure typed before the columns existed. */
+  function showSingle(inp, key, column) {
+    if (C.dividendEntry(inp) === 'simple') return true;
+    return C.num(inp[key]) > 0 && !(inp.holdings || []).some(function (r) { return C.num(r[column]) > 0; });
+  }
 
   /* Switching $ <-> % converts the figure, so a dollar amount is never read as a percent. */
   function convertQualified(value, ordinary, to) {
@@ -239,32 +246,54 @@
         s.holdQualMode = to;
       }, { rerender: true });
     }
-    function upd(i, k, v, rer) { api.setDeep(function (s) { s.holdings[i][k] = v; }, { rerender: rer }); }
+    /* totals row, refreshed as you type so a mistyped amount shows up */
+    var foot = h('tr', { class: 'strong' });
+    function refreshTotals() {
+      var list = C.normalizeInput(api.fullInput()).holdings;
+      function total(f) { return C.sum(list.map(f)); }
+      var ordinary = total(function (x) { return x.ordinary; }), qualified = total(function (x) { return x.qualified; });
+      var cell = function (text) { return h('td', { class: 'v' }, text); };
+      var money = function (f) { return cell(api.fmt.money(total(f))); };
+      foot.textContent = '';
+      [h('td', null, 'Totals'), cell(api.fmt.money(ordinary)), cell(ordinary > 0 ? api.fmt.pct(qualified / ordinary, 1) : '—'), cell(api.fmt.money(qualified)),
+        money(function (x) { return x.capGainDist; }), money(function (x) { return x.reit; }), money(function (x) { return x.foreignTax; }),
+        money(function (x) { return x.ordinary * x.usgoPct / 100; }), h('td', null), h('td', null)].forEach(function (td) { foot.appendChild(td); });
+    }
+    /* Form 1116 adds a field once foreign tax passes the direct limit: redraw when that changes */
+    function needsForeignIncome() {
+      var fs = inp.filingStatus === 'mfj' ? 'mfj' : 'single';
+      return C.normalizeInput(api.fullInput()).foreignTaxPaid > C.num(C.get(api.cfg(), 'federal.foreignTaxCredit.directLimit.' + fs));
+    }
+    var hadForeignIncome = needsForeignIncome();
+    function upd(i, k, v, rer) { api.setDeep(function (s) { s.holdings[i][k] = v; }, { rerender: rer }); refreshTotals(); }
     var tbody = h('tbody', null, rows.map(function (r, i) {
       var calc = h('td', { class: 'calc' }, qualifiedOther(api, entered(r), r.ordinary, qMode));
       function refresh() { var row = api.state.input.holdings[i]; calc.textContent = qualifiedOther(api, entered(row), row.ordinary, qMode); }
-      function num(k, label) { return h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num money', 'aria-label': label, value: r[k] ? String(r[k]) : '', on: { input: function (e) { upd(i, k, e.target.value); refresh(); } } })); }
+      function num(k, label) { return h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num money', 'aria-label': label, value: r[k] ? String(r[k]) : '', on: { input: function (e) { upd(i, k, e.target.value); refresh(); }, change: k === 'foreignTax' ? function () { if (needsForeignIncome() !== hadForeignIncome) api.render(); } : null } })); }
       var q = entered(r);
       var qCell = h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num ' + (qMode === 'pct' ? 'pct' : 'money'), 'aria-label': qMode === 'pct' ? 'Qualified percent' : 'Qualified dividends',
-        value: C.isBlank(q) || q === 0 ? '' : String(q), on: { input: function (e) { api.setDeep(function (s) { s.holdings[i].qualified = e.target.value; s.holdings[i].qualMode = qMode; }); refresh(); } } }));
+        value: C.isBlank(q) || q === 0 ? '' : String(q), on: { input: function (e) { api.setDeep(function (s) { s.holdings[i].qualified = e.target.value; s.holdings[i].qualMode = qMode; }); refresh(); refreshTotals(); } } }));
       return h('tr', null,
         h('td', null, h('input', { type: 'text', value: r.name || '', 'aria-label': 'Holding name', placeholder: 'e.g. Brokerage – VTI', on: { input: function (e) { upd(i, 'name', e.target.value); } } })),
         num('ordinary', 'Ordinary dividends'),
         qMode === 'pct' ? qCell : calc,
         qMode === 'pct' ? calc : qCell,
         num('capGainDist', 'Capital gain distributions'),
+        num('reit', 'REIT (Section 199A) dividends'),
+        num('foreignTax', 'Foreign tax paid'),
         h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num pct', 'aria-label': 'USGO percent', value: r.usgoPct ? String(r.usgoPct) : '', on: { input: function (e) { upd(i, 'usgoPct', e.target.value); } } })),
         h('td', { class: 'c' }, h('input', { type: 'checkbox', 'aria-label': 'Treasury fund', checked: !!r.treasuryFund, on: { change: function (e) { upd(i, 'treasuryFund', e.target.checked); } } })),
         h('td', null, h('button', { type: 'button', class: 'small', 'aria-label': 'Remove holding', on: { click: function () { api.setDeep(function (s) { s.holdings.splice(i, 1); }, { rerender: true }); } } }, '✕')));
     }));
+    refreshTotals();
     return h('div', { class: 'holdings' },
       h('h4', null, 'One row per fund or account'),
-      h('p', { class: 'muted small' }, 'Ordinary = 1099-DIV box 1a; qualified = box 1b (part of 1a, never more); capital gain distributions = box 2a. Choose whether you type box 1b in dollars or as a percent of box 1a; the other column is worked out. USGO % is from the fund company\'s annual "U.S. government obligations" statement: that share of the ordinary dividend is subtracted for Kansas and Missouri. Tick "Treasury fund" for T-bill funds (SGOV and similar): their dividends are ordinary, never qualified.'),
+      h('p', { class: 'muted small' }, 'Ordinary = 1099-DIV box 1a; qualified = box 1b (part of 1a, never more); capital gain distributions = box 2a; REIT = box 5 (already inside 1a); foreign tax = box 7. The totals row adds every holding; under USGO % it shows the dollar amount. Choose whether you type box 1b in dollars or as a percent of box 1a; the other column is worked out. USGO % is from the fund company\'s annual "U.S. government obligations" statement: that share of the ordinary dividend is subtracted for Kansas and Missouri. Tick "Treasury fund" for T-bill funds (SGOV and similar): their dividends are ordinary, never qualified.'),
       h('div', { class: 'grid' }, api.field({ key: 'holdQualMode', label: 'Enter qualified dividends as', type: 'select', options: [['usd', 'Dollars ($)'], ['pct', 'Percent (%)']], get: function () { return qMode; }, set: setQualMode })),
       h('div', { class: 'table-scroll' }, h('table', { class: 'edit' },
-        h('thead', null, h('tr', null, [['Holding', 'h.name'], ['Ordinary (1a)', 'h.ordinary'], ['Qualified %', 'h.qualPct'], ['Qualified (1b)', 'h.qualified'], ['Cap. gain dist. (2a)', 'h.capGainDist'], ['USGO %', 'h.usgoPct'], ['Treasury fund', 'h.treasuryFund'], ['', null]].map(function (x) { return h('th', null, x[0], x[1] ? TA.help.icon(x[1], x[0]) : null); }))),
-        tbody)),
-      h('button', { type: 'button', on: { click: function () { api.setDeep(function (s) { s.holdings = s.holdings || []; s.holdings.push({ name: '', ordinary: '', qualified: '', qualMode: qMode, capGainDist: '', usgoPct: '', treasuryFund: false }); }, { rerender: true }); } } }, '+ Add holding'));
+        h('thead', null, h('tr', null, [['Holding', 'h.name'], ['Ordinary (1a)', 'h.ordinary'], ['Qualified %', 'h.qualPct'], ['Qualified (1b)', 'h.qualified'], ['Cap. gain dist. (2a)', 'h.capGainDist'], ['REIT (box 5)', 'h.reit'], ['Foreign tax (box 7)', 'h.foreignTax'], ['USGO %', 'h.usgoPct'], ['Treasury fund', 'h.treasuryFund'], ['', null]].map(function (x) { return h('th', null, x[0], x[1] ? TA.help.icon(x[1], x[0]) : null); }))),
+        tbody, rows.length ? h('tfoot', null, foot) : null)),
+      h('button', { type: 'button', on: { click: function () { api.setDeep(function (s) { s.holdings = s.holdings || []; s.holdings.push({ name: '', ordinary: '', qualified: '', qualMode: qMode, capGainDist: '', reit: '', foreignTax: '', usgoPct: '', treasuryFund: false }); }, { rerender: true }); } } }, '+ Add holding'));
   }
 
   function paymentsGrid(api, key, title, dueDates) {

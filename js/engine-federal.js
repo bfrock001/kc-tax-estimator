@@ -41,6 +41,9 @@
       if (x.treasuryFund && x.qualified > 0) warnings.push({ level: 'error', code: 'treasury-fund-qualified', message: (x.name || 'A Treasury fund') + ' is marked as a Treasury fund but has qualified dividends. Treasury interest passed through a fund (SGOV and similar) is an ordinary dividend, not qualified. Check 1099-DIV box 1b.' });
     });
     r.qualifiedDividends = Math.min(r.qualifiedDividendsEntered, r.ordinaryDividends);
+    var overReit = h.filter(function (x) { return x.reit > x.ordinary + 0.005; });
+    overReit.forEach(function (x) { warnings.push({ level: 'error', code: 'reit-gt-ordinary', message: (x.name || 'A holding') + ': REIT (199A) dividends exceed ordinary dividends. Box 5 is part of box 1a.' }); });
+    if (!overReit.length && inp.section199aDividends > r.ordinaryDividends + 0.005) warnings.push({ level: 'error', code: 'reit-gt-ordinary', message: 'REIT (199A) dividends exceed ordinary dividends. Box 5 is part of box 1a.' });
 
     r.wages = inp.wages;
     r.taxableInterest = inp.interest + inp.usTreasuryInterest;

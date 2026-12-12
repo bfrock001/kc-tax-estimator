@@ -196,9 +196,15 @@
       return {
         name: h.name || '', ordinary: num(h.ordinary), qualified: q.qualified,
         qualShare: h.qualShare !== undefined ? h.qualShare : q.share, qualPctOver: !!h.qualPctOver || q.over,
-        capGainDist: num(h.capGainDist), usgoPct: clamp(num(h.usgoPct), 0, 100), treasuryFund: !!h.treasuryFund
+        capGainDist: num(h.capGainDist), usgoPct: clamp(num(h.usgoPct), 0, 100), treasuryFund: !!h.treasuryFund,
+        reit: num(h.reit), foreignTax: num(h.foreignTax)
       };
     });
+    /* REIT dividends and foreign tax typed per holding replace the single totals */
+    var rowReit = sum(o.holdings.map(function (h) { return h.reit || 0; }));
+    var rowForeign = sum(o.holdings.map(function (h) { return h.foreignTax || 0; }));
+    if (rowReit > 0) o.section199aDividends = rowReit;
+    if (rowForeign > 0) o.foreignTaxPaid = rowForeign;
     o.divLog = (raw.divLog || []).map(function (e) {
       return { date: (e && e.date) || '', name: (e && e.name) || '', ordinary: num(e && e.ordinary), qualified: num(e && e.qualified),
         qualifiedBlank: !!(e && (e.qualifiedBlank || isBlank(e.qualified))) };
