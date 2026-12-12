@@ -111,7 +111,7 @@
 
     /* ---------- KCMO tab ---------- */
     kcmoDaysWorked: { what: 'Total days you worked, anywhere, in the period W-2 box 18 covers.', where: 'RD-109NR line 1. Your own calendar or records; leave days are not worked days.', effect: 'The bottom of the outside-the-city share. More days worked (with the outside days held the same) shrinks the share and the refund. This tool does not track days; count them yourself.' },
-    kcmoDaysOutside: { what: 'Whole days you worked entirely outside Kansas City, Missouri.', where: 'RD-109NR line 2. Your own calendar or records.', effect: 'The top of the outside share. Wages times this share (over total days worked) is excluded from the earnings tax, so each added day raises the refund. A day with any work inside the city does not count.' },
+    kcmoDaysOutside: { what: 'Whole days you worked entirely outside Kansas City, Missouri. Days you worked from home outside the city count the same as travel days.', where: 'RD-109NR line 2. Your own calendar or records. Your employer signs the RD-109NR and the city may ask for documentation of the days.', effect: 'The top of the outside share. Wages times this share (over total days worked) is excluded from the earnings tax, so each added day raises the refund. A day with any work inside the city, even part of a day, does not count. This is for people who live outside Kansas City; residents owe the tax on all their earnings wherever earned.' },
 
     /* ---------- Payment planner ---------- */
     payAsOf: { what: 'The date the plan is run as of.', where: 'Today, or a date you want to test.', effect: 'The next installment due on or after this date is the "next" payment, and dividends dated after it count as already scheduled.' },

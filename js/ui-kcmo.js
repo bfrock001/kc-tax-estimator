@@ -20,7 +20,7 @@
           api.field({ key: 'localWagesKCMO', label: 'Local wages, KCMO', type: 'money', source: 'W-2 box 18', rerender: true }),
           api.field({ key: 'kcmoWithheld', label: 'KCMO earnings tax withheld', type: 'money', source: 'W-2 box 19', rerender: true }),
           api.field({ key: 'kcmoDaysWorked', label: 'Total days worked everywhere', type: 'int', source: 'RD-109NR line 1', note: 'Leave days are not included. A standard work year is ' + k.standardWorkYear + ' days.', rerender: true }),
-          api.field({ key: 'kcmoDaysOutside', label: 'Whole days worked outside the city', type: 'int', source: 'RD-109NR line 2', note: 'Any day with work inside the city, however brief, does not count.', rerender: true })),
+          api.field({ key: 'kcmoDaysOutside', label: 'Whole days worked outside the city', type: 'int', source: 'RD-109NR line 2', note: 'Days worked from home outside the city count. Any day with work inside the city, however brief, does not.', rerender: true })),
         h('p', { class: 'muted small' }, 'Count the days for the same period W-2 box 18 covers. If box 18 shows only the months after withholding began, count only those months; if it shows the full year, count the full year. If you worked inside the city before withholding began, you may owe rather than be owed.')));
 
       var nr = k.rd109nr, rd = k.rd109;
