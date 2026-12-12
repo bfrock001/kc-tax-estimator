@@ -217,21 +217,41 @@
     return out;
   }
 
+  /* The column that is worked out: dollars when a percent is typed, percent when dollars are. */
+  function qualifiedOther(api, value, ordinary, mode) {
+    var o = C.num(ordinary);
+    if (C.isBlank(value) || !(o > 0)) return '—';
+    var v = C.num(value);
+    return mode === 'pct' ? api.fmt.money(o * C.clamp(v, 0, 100) / 100) : api.fmt.pct(v / o, 1);
+  }
+
   function holdingsTable(api) {
     var h = api.h, inp = api.state.input;
     var rows = inp.holdings || [];
+    /* one $ / % choice for every row */
+    var qMode = inp.holdQualMode || (rows.some(function (r) { return r.qualMode === 'pct'; }) ? 'pct' : 'usd');
+    function own(row) { return row.qualMode === 'pct' ? 'pct' : 'usd'; }
+    /* the row's qualified figure in the chosen unit, even if it was saved in the other */
+    function entered(row) { return own(row) === qMode ? row.qualified : convertQualified(row.qualified, row.ordinary, qMode); }
+    function setQualMode(to) {
+      api.setDeep(function (s) {
+        (s.holdings || []).forEach(function (row) { if (own(row) !== to) row.qualified = convertQualified(row.qualified, row.ordinary, to); row.qualMode = to; });
+        s.holdQualMode = to;
+      }, { rerender: true });
+    }
     function upd(i, k, v, rer) { api.setDeep(function (s) { s.holdings[i][k] = v; }, { rerender: rer }); }
     var tbody = h('tbody', null, rows.map(function (r, i) {
+      var calc = h('td', { class: 'calc' }, qualifiedOther(api, entered(r), r.ordinary, qMode));
+      function refresh() { var row = api.state.input.holdings[i]; calc.textContent = qualifiedOther(api, entered(row), row.ordinary, qMode); }
       function num(k, label) { return h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num money', 'aria-label': label, value: r[k] ? String(r[k]) : '', on: { input: function (e) { upd(i, k, e.target.value); refresh(); } } })); }
-      var qMode = r.qualMode === 'pct' ? 'pct' : 'usd';
-      var note = h('div', { class: 'qual-note' }, qualifiedNote(api, r.qualified, r.ordinary, qMode));
-      function refresh() { var row = api.state.input.holdings[i]; note.textContent = qualifiedNote(api, row.qualified, row.ordinary, qMode); }
+      var q = entered(r);
+      var qCell = h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num ' + (qMode === 'pct' ? 'pct' : 'money'), 'aria-label': qMode === 'pct' ? 'Qualified percent' : 'Qualified dividends',
+        value: C.isBlank(q) || q === 0 ? '' : String(q), on: { input: function (e) { api.setDeep(function (s) { s.holdings[i].qualified = e.target.value; s.holdings[i].qualMode = qMode; }); refresh(); } } }));
       return h('tr', null,
         h('td', null, h('input', { type: 'text', value: r.name || '', 'aria-label': 'Holding name', placeholder: 'e.g. Brokerage – VTI', on: { input: function (e) { upd(i, 'name', e.target.value); } } })),
         num('ordinary', 'Ordinary dividends'),
-        h('td', null, qualifiedControl(api, null, 'Qualified dividends', r.qualified, qMode,
-          function (v) { upd(i, 'qualified', v); refresh(); },
-          function (to) { api.setDeep(function (s) { var row = s.holdings[i]; row.qualified = convertQualified(row.qualified, row.ordinary, to); row.qualMode = to; }, { rerender: true }); }), note),
+        qMode === 'pct' ? qCell : calc,
+        qMode === 'pct' ? calc : qCell,
         num('capGainDist', 'Capital gain distributions'),
         h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num pct', 'aria-label': 'USGO percent', value: r.usgoPct ? String(r.usgoPct) : '', on: { input: function (e) { upd(i, 'usgoPct', e.target.value); } } })),
         h('td', { class: 'c' }, h('input', { type: 'checkbox', 'aria-label': 'Treasury fund', checked: !!r.treasuryFund, on: { change: function (e) { upd(i, 'treasuryFund', e.target.checked); } } })),
@@ -239,11 +259,12 @@
     }));
     return h('div', { class: 'holdings' },
       h('h4', null, 'One row per fund or account'),
-      h('p', { class: 'muted small' }, 'Ordinary = 1099-DIV box 1a; qualified = box 1b (part of 1a, never more), in dollars or as a percent of ordinary; capital gain distributions = box 2a. USGO % is from the fund company\'s annual "U.S. government obligations" statement: that share of the ordinary dividend is subtracted for Kansas and Missouri. Tick "Treasury fund" for T-bill funds (SGOV and similar): their dividends are ordinary, never qualified.'),
+      h('p', { class: 'muted small' }, 'Ordinary = 1099-DIV box 1a; qualified = box 1b (part of 1a, never more); capital gain distributions = box 2a. Choose whether you type box 1b in dollars or as a percent of box 1a; the other column is worked out. USGO % is from the fund company\'s annual "U.S. government obligations" statement: that share of the ordinary dividend is subtracted for Kansas and Missouri. Tick "Treasury fund" for T-bill funds (SGOV and similar): their dividends are ordinary, never qualified.'),
+      h('div', { class: 'grid' }, api.field({ key: 'holdQualMode', label: 'Enter qualified dividends as', type: 'select', options: [['usd', 'Dollars ($)'], ['pct', 'Percent (%)']], get: function () { return qMode; }, set: setQualMode })),
       h('div', { class: 'table-scroll' }, h('table', { class: 'edit' },
-        h('thead', null, h('tr', null, [['Holding', 'h.name'], ['Ordinary (1a)', 'h.ordinary'], ['Qualified (1b)', 'h.qualified'], ['Cap. gain dist. (2a)', 'h.capGainDist'], ['USGO %', 'h.usgoPct'], ['Treasury fund', 'h.treasuryFund'], ['', null]].map(function (x) { return h('th', null, x[0], x[1] ? TA.help.icon(x[1], x[0]) : null); }))),
+        h('thead', null, h('tr', null, [['Holding', 'h.name'], ['Ordinary (1a)', 'h.ordinary'], ['Qualified %', 'h.qualPct'], ['Qualified (1b)', 'h.qualified'], ['Cap. gain dist. (2a)', 'h.capGainDist'], ['USGO %', 'h.usgoPct'], ['Treasury fund', 'h.treasuryFund'], ['', null]].map(function (x) { return h('th', null, x[0], x[1] ? TA.help.icon(x[1], x[0]) : null); }))),
         tbody)),
-      h('button', { type: 'button', on: { click: function () { api.setDeep(function (s) { s.holdings = s.holdings || []; s.holdings.push({ name: '', ordinary: '', qualified: '', capGainDist: '', usgoPct: '', treasuryFund: false }); }, { rerender: true }); } } }, '+ Add holding'));
+      h('button', { type: 'button', on: { click: function () { api.setDeep(function (s) { s.holdings = s.holdings || []; s.holdings.push({ name: '', ordinary: '', qualified: '', qualMode: qMode, capGainDist: '', usgoPct: '', treasuryFund: false }); }, { rerender: true }); } } }, '+ Add holding'));
   }
 
   function paymentsGrid(api, key, title, dueDates) {

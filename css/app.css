@@ -112,7 +112,7 @@ table.edit input.pct { min-width: 4rem; }
 .qual { display: flex; gap: 0.25rem; }
 .qual input[type=text] { flex: 1; }
 .qual select { width: auto; flex: none; padding-left: 0.3rem; padding-right: 0.2rem; }
-.qual-note { font-size: 0.8rem; color: var(--muted); text-align: right; }
+table.edit td.calc { text-align: right; white-space: nowrap; min-width: 4.5rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .detail { margin-top: 0.5rem; border-top: 1px dashed var(--line); padding-top: 0.4rem; }
 .detail > summary { cursor: pointer; color: var(--accent); font-size: 0.92rem; }
 .detail[open] > summary { margin-bottom: 0.4rem; }
