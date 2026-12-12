@@ -52,7 +52,9 @@
     (opts.vlines || []).forEach(function (v, i) {
       if (v.x < xMin || v.x > xMax) return;
       svg.appendChild(el('line', { x1: X(v.x), x2: X(v.x), y1: m.t, y2: m.t + ph, class: 'vline' }));
-      svg.appendChild(el('text', { x: X(v.x) + 3, y: m.t + 10 + (i % 3) * 11, class: 'vlabel' }, v.label));
+      /* a line near the right edge gets its label on its left so the text is not cut off */
+      var nearEnd = X(v.x) > m.l + pw - 56;
+      svg.appendChild(el('text', { x: X(v.x) + (nearEnd ? -3 : 3), y: m.t + 10 + (i % 3) * 11, 'text-anchor': nearEnd ? 'end' : 'start', class: 'vlabel' }, v.label));
     });
     if (opts.marker && opts.marker.x >= xMin && opts.marker.x <= xMax) {
       svg.appendChild(el('line', { x1: X(opts.marker.x), x2: X(opts.marker.x), y1: m.t, y2: m.t + ph, class: 'marker' }));
