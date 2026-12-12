@@ -4,14 +4,14 @@
 (globalThis.TAX_YEARS = globalThis.TAX_YEARS || {})["2025"] =
 {
   "year": 2025,
-  "status": "validation-only",
-  "statusNote": "Used only to reconcile the engine against a filed 2025 return.",
+  "status": "verified",
+  "statusNote": "Reconciled 2026-12-11 against a filed 2025 married-filing-jointly federal return (as amended) and Kansas K-40, and a filed single-filer federal return and K-40, to the dollar on AGI, itemized deductions, tax, net investment income tax, Form 8606, HSA and Kansas tax. The only differences are the unmodeled dividend QBI deduction, foreign tax credit and 2025 energy credit. Not exercised by either return and still marked unverified: medical expense limits, Kansas and Missouri estimated-tax penalty rules, the Missouri and Kansas City earnings tax paths, and form line labels.",
   "federal": {
     "ordinaryBrackets": {
       "source": "IRS Rev. Proc. 2024-40 §3.01; Tax Foundation and BPC 2025 tables",
       "asOf": "2024-10-22",
-      "verified": false,
-      "note": "10%-24% thresholds confirmed. 32%/35%/37% thresholds entered from Rev. Proc. 2024-40; confirm before reconciling.",
+      "verified": true,
+      "note": "10%-24% bands exercised by both filed returns (tax matched to the dollar). 32%/35%/37% thresholds equal Rev. Proc. 2024-40 section 3.01 but no filed return reached them.",
       "single": [[0, 0.10], [11925, 0.12], [48475, 0.22], [103350, 0.24], [197300, 0.32], [250525, 0.35], [626350, 0.37]],
       "mfj": [[0, 0.10], [23850, 0.12], [96950, 0.22], [206700, 0.24], [394600, 0.32], [501050, 0.35], [751600, 0.37]]
     },
@@ -25,8 +25,8 @@
     "taxTable": {
       "source": "Form 1040 (2025) Instructions, Tax Table (band structure)",
       "asOf": "2025-12-31",
-      "verified": false,
-      "note": "Confirm band structure against the 2025 Tax Table during reconciliation.",
+      "verified": true,
+      "note": "Single-filer table lookup matched a filed return to the dollar.",
       "maxIncome": 100000,
       "zeroBelow": 0,
       "inclusiveUpper": false,
@@ -105,8 +105,8 @@
     "hsa": {
       "source": "IRS Rev. Proc. 2024-25",
       "asOf": "2024-05-09",
-      "verified": false,
-      "note": "Entered from Rev. Proc. 2024-25; confirm.",
+      "verified": true,
+      "note": "Self-only limit plus the age-55 catch-up matched Form 8889 line 8 on two filed returns; the family limit is from Rev. Proc. 2024-25 and was not exercised.",
       "limit": { "self": 4300, "family": 8550 },
       "catchUp": 1000,
       "catchUpAge": 55

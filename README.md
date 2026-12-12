@@ -105,7 +105,7 @@ If you changed a number in the current year's tables and a test fails, that is e
 
 ## Reconciliation before trusting a year
 
-Hand-built test cases prove the engine is internally consistent. Only a filed return proves it matches reality. Before marking a year `verified`, enter a real filed return for that year and compare the Results tab line by line. Investigate any difference over a few dollars rather than rounding it away. The 2025 tables exist for this purpose.
+Hand-built test cases prove the engine is internally consistent. Only a filed return proves it matches reality. Before marking a year `verified`, enter a real filed return for that year and compare the Results tab line by line. Investigate any difference over a few dollars rather than rounding it away. The 2025 tables were reconciled this way against two filed returns (one married filing jointly, one single) and are marked verified; the only differences were the dividend QBI deduction, foreign tax credit and energy credit, which the tool does not model. Groups those returns did not exercise stay marked unverified on the Tax tables tab.
 
 ## What it does not do
 

@@ -24,7 +24,7 @@ Static, browser-only federal + Kansas + Missouri + KCMO tax estimator. See READM
 ## Testing
 
 - `node tests/run-node.js` (or open `tests/index.html`). Cases are plain objects in `tests/cases-*.js`: `{id, name, year, kind: federal|all|kcmo|planner, exact, patch, input, expect: {'result.path': value | {gt}|{lt}|{same}|{approx,tol}}, warnings: [codes]}`. Every case asserts intermediates, and its `note` shows the hand arithmetic. Add a case for every engine change.
-- Status values: `scaffold` (incomplete; banner), `unreconciled` (sourced, not yet matched to a filed return), `verified`, `validation-only` (2025, for reconciliation). Don't mark a year `verified` until it reconciles line by line against a filed return.
+- Status values: `scaffold` (incomplete; banner), `unreconciled` (sourced, not yet matched to a filed return), `verified`, `validation-only` (a year kept only to reconcile; none now). Don't mark a year `verified` until it reconciles line by line against a filed return.
 
 ## Preview
 
