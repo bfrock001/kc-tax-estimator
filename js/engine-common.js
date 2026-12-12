@@ -112,7 +112,7 @@
     'pension', 'plan401k', 'iraDist', 'inheritedIraDist', 'rothConversion', 'iraYearEndBalance', 'iraBasis',
     'inheritedIraBalance', 'fedWithholding1099R', 'stateWithholding1099R',
     'interest', 'usTreasuryInterest', 'taxExemptNonKS', 'taxExemptKS', 'taxExemptMoIssuers',
-    'stGain', 'ltGain', 'stCarryover', 'ltCarryover', 'otherIncome',
+    'stGain', 'ltGain', 'stCarryover', 'ltCarryover', 'otherIncome', 'section199aDividends', 'foreignTaxPaid', 'foreignSourceIncome',
     'ssBenefits', 'spouseSsBenefits', 'medicarePremiums',
     'hsaDirect', 'hsaMonths', 'otherAdjustments',
     'healthPremiums', 'ltcPremiumsYou', 'ltcPremiumsSpouse', 'dentalVision', 'prescriptions', 'doctorOther',

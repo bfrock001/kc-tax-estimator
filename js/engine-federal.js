@@ -283,7 +283,25 @@
     r.nonItemizerCharity = !r.itemizes ? nonItemAvailable : 0;
 
     /* ---- Step 12: taxable income ---- */
-    r.totalDeductions = r.deduction + sen.total + r.nonItemizerCharity;
+    r.taxableIncomeBeforeQbi = r.agi - (r.deduction + sen.total + r.nonItemizerCharity);
+
+    /* ---- Step 12a: qualified business income deduction on REIT dividends (Form 8995) ----
+     * Only 1099-DIV box 5 is modeled. The component is the rate times the dividends; the cap is the
+     * rate times taxable income before this deduction, less net capital gain plus qualified dividends.
+     * REIT dividends carry no wage or property limit, so the income thresholds do not matter here. */
+    var qbi = { reitDividends: pos(inp.section199aDividends), component: 0, limitBase: 0, limit: 0, deduction: 0 };
+    if (qbi.reitDividends > 0) {
+      var qc = need(cfg, 'federal.qbi');
+      qbi.component = qc.rate * qbi.reitDividends;
+      qbi.netCapitalGainPlusQd = r.qualifiedDividends + d.netCapitalGain;
+      qbi.limitBase = pos(r.taxableIncomeBeforeQbi - qbi.netCapitalGainPlusQd);
+      qbi.limit = qc.rate * qbi.limitBase;
+      qbi.deduction = Math.min(qbi.component, qbi.limit);
+      if (!exact) qbi.deduction = C.roundDollar(qbi.deduction);
+    }
+    r.qbi = qbi;
+
+    r.totalDeductions = r.deduction + sen.total + r.nonItemizerCharity + qbi.deduction;
     r.taxableIncomeUnfloored = r.agi - r.totalDeductions;
     r.taxableIncome = pos(r.taxableIncomeUnfloored);
 
@@ -346,8 +364,32 @@
     if (!exact) n.tax = C.roundDollar(n.tax);
     r.niit = n;
 
+    /* ---- Step 16a: foreign tax credit (Schedule 3 line 1, Form 1116) ---- */
+    var ftc = { paid: pos(inp.foreignTaxPaid), directLimit: null, direct: false, foreignIncome: pos(inp.foreignSourceIncome), limit: null, credit: 0 };
+    if (ftc.paid > 0) {
+      var fc = need(cfg, 'federal.foreignTaxCredit');
+      ftc.directLimit = fc.directLimit[fs];
+      ftc.direct = ftc.paid <= ftc.directLimit;
+      if (ftc.direct) {
+        ftc.credit = Math.min(ftc.paid, r.incomeTax);
+      } else if (ftc.foreignIncome > 0) {
+        /* Form 1116 line 18: taxable income without the Schedule 1-A deductions or this credit's own effect. */
+        ftc.base = pos(r.agi - r.deduction - qbi.deduction);
+        ftc.ratio = ftc.base > 0 ? Math.min(1, ftc.foreignIncome / ftc.base) : 0;
+        ftc.limit = r.incomeTax * ftc.ratio;
+        ftc.credit = Math.min(ftc.paid, ftc.limit, r.incomeTax);
+        warnings.push({ level: 'info', code: 'ftc-form-1116', message: 'Foreign tax of $' + Math.round(ftc.paid) + ' is above the $' + Math.round(ftc.directLimit) + ' limit for claiming the credit without Form 1116, so Form 1116 is needed. The credit here is capped by tax times foreign-source income over taxable income; the qualified-dividend rate adjustment is not applied.' });
+      } else {
+        ftc.credit = Math.min(ftc.paid, r.incomeTax);
+        warnings.push({ level: 'warn', code: 'ftc-limit-unchecked', message: 'Foreign tax of $' + Math.round(ftc.paid) + ' is above the $' + Math.round(ftc.directLimit) + ' limit for claiming the credit without Form 1116. Enter the foreign-source income from your broker\'s foreign tax summary so the Form 1116 limit can be checked; until then the whole amount is treated as creditable.' });
+      }
+    }
+    r.foreignTax = ftc;
+    r.credits = ftc.credit;
+    r.taxAfterCredits = pos(r.incomeTax - r.credits);
+
     /* ---- Step 17: total tax and balance ---- */
-    r.totalTax = r.incomeTax + n.tax;
+    r.totalTax = r.taxAfterCredits + n.tax;
     var pay = {};
     pay.withholdingW2 = inp.fedWithholdingW2;
     pay.withholding1099R = inp.fedWithholding1099R;
@@ -388,9 +430,12 @@
       line('deduction', (r.itemizes ? 'Itemized deductions (Schedule A)' : 'Standard deduction'), r.deduction),
       line('seniorDeduction', 'Senior deduction (Schedule 1-A)', r.senior.total),
       line('nonItemizerCharity', 'Charitable deduction for non-itemizers', r.nonItemizerCharity),
+      line('qbiDeduction', 'Qualified business income deduction (REIT dividends)', r.qbi.deduction),
       line('totalDeductions', 'Total deductions', r.totalDeductions),
       line('taxableIncome', 'Taxable income', r.taxableIncome),
       line('incomeTax', 'Tax', r.incomeTax),
+      line('foreignTaxCredit', 'Foreign tax credit', r.credits),
+      line('taxAfterCredits', 'Tax after credits', r.taxAfterCredits),
       line('niit', 'Net investment income tax', r.niit.tax),
       line('totalTax', 'Total tax', r.totalTax),
       line('withholding', 'Federal income tax withheld', r.payments.withholding),

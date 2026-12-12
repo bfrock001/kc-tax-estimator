@@ -73,6 +73,16 @@
         ['Net short-term (line 7)', d.netST], ['Net long-term incl. distributions (line 15)', d.netLT], ['Net gain or loss (line 16)', d.net],
         d.net < 0 ? ['Loss allowed this year (line 21)', -d.allowedLoss] : null, ['Net capital gain taxed at preferential rates', d.netCapitalGain],
         ['Short-term loss carried to next year', d.stCarryoverOut], ['Long-term loss carried to next year', d.ltCarryoverOut]])));
+      if (f.qbi.reitDividends > 0 || f.foreignTax.paid > 0) fedCard.appendChild(det('QBI deduction and foreign tax credit', kv(api, [
+        f.qbi.reitDividends > 0 ? ['REIT dividends (Form 8995 line 6)', f.qbi.reitDividends] : null,
+        f.qbi.reitDividends > 0 ? ['QBI component (line 9)', f.qbi.component] : null,
+        f.qbi.reitDividends > 0 ? ['Cap: taxable income less qualified dividends and gains (line 14)', f.qbi.limit] : null,
+        f.qbi.reitDividends > 0 ? ['QBI deduction (1040 line 13a)', f.qbi.deduction] : null,
+        f.foreignTax.paid > 0 ? ['Foreign tax paid', f.foreignTax.paid] : null,
+        f.foreignTax.paid > 0 ? ['Claimed without Form 1116', f.foreignTax.direct] : null,
+        f.foreignTax.limit !== null && f.foreignTax.paid > 0 ? ['Form 1116 limit', f.foreignTax.limit] : null,
+        f.foreignTax.paid > 0 ? ['Foreign tax credit (Schedule 3 line 1)', f.credits] : null,
+        f.credits > 0 ? ['Tax after credits (1040 line 22)', f.taxAfterCredits] : null], true)));
       if (f.form8606.applies) fedCard.appendChild(det('Form 8606 (pro-rata basis)', kv(api, [
         ['Basis', f.form8606.basis], ['Dec 31 balance', f.form8606.yearEndBalance], ['Distributions', f.form8606.distributions], ['Conversions', f.form8606.conversions],
         ['Nontaxable share', f.form8606.ratio, 'pct', 3], ['Taxable conversion', f.form8606.taxableConversion], ['Taxable distributions', f.form8606.taxableDistribution],

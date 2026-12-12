@@ -91,6 +91,20 @@
       "rate": 0.038,
       "threshold": { "single": 200000, "mfj": 250000 }
     },
+    "qbi": {
+      "source": "IRC §199A; Instructions for Form 8995 (2025)",
+      "asOf": "2026-12-11",
+      "verified": true,
+      "note": "Only the deduction on qualified REIT dividends (1099-DIV box 5) is modeled. Business income, PTP income and loss carryforwards are not. The W-2 wage and property limits and the specified-service phase-out apply to business income, not to REIT dividends. The deduction is capped at this rate times taxable income before the deduction, minus net capital gain increased by qualified dividends.",
+      "rate": 0.2
+    },
+    "foreignTaxCredit": {
+      "source": "IRC §901 and §904(j); Instructions for Form 1116 (2025); IRS Publication 514",
+      "asOf": "2026-12-11",
+      "verified": true,
+      "note": "Passive foreign taxes reported on 1099-DIV or 1099-INT. At or below the direct limit the credit goes on Schedule 3 line 1 with no Form 1116 and no income limit. Above it Form 1116 is required; the engine then applies the simple limit (tax times foreign-source income over taxable income) and leaves out the qualified-dividend rate adjustment, which rarely changes the result.",
+      "directLimit": { "single": 300, "mfj": 600 }
+    },
     "socialSecurity": {
       "source": "IRC §86",
       "asOf": "1993-08-10",
@@ -155,6 +169,9 @@
       "seniorDeduction": "1040 line 13b (Schedule 1-A)",
       "nonItemizerCharity": "1040 line 12 (non-itemizer charitable)",
       "totalDeductions": "1040 line 14",
+      "qbiDeduction": "1040 line 13a (Form 8995)",
+      "foreignTaxCredit": "Schedule 3 line 1 (Form 1116)",
+      "taxAfterCredits": "1040 line 22",
       "taxableIncome": "1040 line 15",
       "incomeTax": "1040 line 16",
       "niit": "Schedule 2 line 12 (Form 8960)",

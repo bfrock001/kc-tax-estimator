@@ -241,5 +241,55 @@
     note: 'Single, 64, self-only: limit 4,400 + 1,000 = 5,400. The ticked spouse box and its 3,000 are ignored; your 4,000 is deducted. AGI 100,000 - 4,000 = 96,000.',
     input: { filingStatus: 'single', birthYear: 1962, hsaCoverage: 'self', spouseHasHsa: true, hsaDirect: 4000, spouseHsaDirect: 3000, wages: 100000 },
     expect: { 'hsa.limit': 5400, 'hsa.deductible': 4000, agi: 96000 }
+  },
+  {
+    id: 73, name: 'QBI deduction on REIT dividends: below the cap', year: 2026, kind: 'federal',
+    note: 'MFJ, AGI 100,000 + 10,000 dividends = 110,000; standard 32,200; taxable before QBI 77,800. Component 20% x 3,000 = 600. Cap 20% x (77,800 - 4,000 qualified) = 14,760. Deduction 600, taxable 77,200. Ordinary 73,200: 2,480 + 12% x 48,400 = 8,288; qualified 4,000 is in the 0% band (stack tops at 77,200 < 98,900).',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, holdings: [{ name: 'Fund', ordinary: 10000, qualified: 4000 }], section199aDividends: 3000 },
+    expect: { 'qbi.component': 600, 'qbi.limit': 14760, 'qbi.deduction': 600, agi: 110000, totalDeductions: 32800, taxableIncome: 77200, incomeTax: 8288, totalTax: 8288 }
+  },
+  {
+    id: 74, name: 'QBI deduction on REIT dividends: capped by taxable income less qualified dividends', year: 2026, kind: 'federal',
+    note: 'Single, AGI 60,000 of dividends (20,000 qualified); standard 16,100; taxable before QBI 43,900. Component 20% x 60,000 = 12,000. Cap 20% x (43,900 - 20,000) = 4,780, so the cap binds. Taxable 39,120. Ordinary 19,120: 1,240 + 12% x 6,720 = 2,046.40; qualified 20,000 stays in the 0% band (39,120 < 49,450).',
+    input: { filingStatus: 'single', birthYear: 1980, holdings: [{ name: 'Fund', ordinary: 60000, qualified: 20000 }], section199aDividends: 60000 },
+    expect: { 'qbi.component': 12000, 'qbi.limit': 4780, 'qbi.deduction': 4780, taxableIncome: 39120, incomeTax: 2046.4, agi: 60000 }
+  },
+  {
+    id: 75, name: 'QBI deduction does not change AGI, Kansas AGI or the senior-deduction MAGI', year: 2026, kind: 'federal',
+    note: 'Same return as case 73 without and with 3,000 of REIT dividends: AGI and MAGI figures are identical (110,000); only taxable income differs (77,800 vs 77,200).',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, holdings: [{ name: 'Fund', ordinary: 10000, qualified: 4000 }], section199aDividends: 3000 },
+    expect: { agi: 110000, magiSenior: 110000, magiNiit: 110000, taxableIncomeBeforeQbi: 77800, taxableIncome: 77200 }
+  },
+  {
+    id: 76, name: 'Foreign tax credit at or below the direct limit needs no Form 1116', year: 2026, kind: 'federal',
+    note: 'MFJ wages 100,000; taxable 67,800; tax 2,480 + 12% x 43,000 = 7,640. Foreign tax 450 is under the 600 MFJ limit, so the whole 450 is the credit: 7,640 - 450 = 7,190.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, foreignTaxPaid: 450 },
+    expect: { incomeTax: 7640, 'foreignTax.direct': true, 'foreignTax.directLimit': 600, credits: 450, taxAfterCredits: 7190, totalTax: 7190 }
+  },
+  {
+    id: 77, name: 'Foreign tax credit above the direct limit: Form 1116 income limit applies', year: 2026, kind: 'federal',
+    note: 'Same return, tax 7,640, foreign tax 1,000 (over 600), foreign-source income 5,000. Base 100,000 - 32,200 = 67,800; limit 7,640 x 5,000 / 67,800 = 563.4218. Credit is the smaller of 1,000 and 563.4218; tax 7,640 - 563.4218 = 7,076.5782.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, foreignTaxPaid: 1000, foreignSourceIncome: 5000 },
+    expect: { 'foreignTax.direct': false, 'foreignTax.base': 67800, 'foreignTax.limit': { approx: 563.4218, tol: 0.001 }, credits: { approx: 563.4218, tol: 0.001 }, totalTax: { approx: 7076.5782, tol: 0.001 } },
+    warnings: ['ftc-form-1116']
+  },
+  {
+    id: 78, name: 'Foreign tax credit above the direct limit with no foreign income given: full credit and a warning', year: 2026, kind: 'federal',
+    note: 'Tax 7,640; foreign tax 1,000 over the 600 limit and no foreign-source income entered, so the limit cannot be checked. The whole 1,000 is allowed and the warning says so: 7,640 - 1,000 = 6,640.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, foreignTaxPaid: 1000 },
+    expect: { 'foreignTax.direct': false, credits: 1000, totalTax: 6640 },
+    warnings: ['ftc-limit-unchecked']
+  },
+  {
+    id: 79, name: 'Foreign tax credit cannot exceed income tax', year: 2026, kind: 'federal',
+    note: 'Single, wages 10,000 (taxable 0 after 16,100 standard deduction): tax 0, so a 250 credit (under the 300 direct limit) is limited to 0.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 10000, foreignTaxPaid: 250 },
+    expect: { incomeTax: 0, credits: 0, taxAfterCredits: 0, totalTax: 0 }
+  },
+  {
+    id: 80, name: 'Missouri federal tax deduction uses federal tax before the foreign tax credit', year: 2026, kind: 'all',
+    note: 'Federal tax before credits is 7,640 whatever the foreign tax paid; the credit lowers total tax only. Missouri applies RSMo 143.171, which leaves out the section 27 foreign tax credit, so the engine passes incomeTax (7,640) on to Missouri.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, moWages: 100000, workState: 'MO', foreignTaxPaid: 450 },
+    expect: { 'fed.incomeTax': 7640, 'fed.taxAfterCredits': 7190, 'mo.federalTax': 7640 }
   }
 );

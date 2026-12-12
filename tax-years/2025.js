@@ -5,7 +5,7 @@
 {
   "year": 2025,
   "status": "verified",
-  "statusNote": "Reconciled 2026-12-11 against a filed 2025 married-filing-jointly federal return (as amended) and Kansas K-40, and a filed single-filer federal return and K-40, to the dollar on AGI, itemized deductions, tax, net investment income tax, Form 8606, HSA and Kansas tax. The only differences are the unmodeled dividend QBI deduction, foreign tax credit and 2025 energy credit. Not exercised by either return and still marked unverified: medical expense limits, Kansas and Missouri estimated-tax penalty rules, the Missouri and Kansas City earnings tax paths, and form line labels.",
+  "statusNote": "Reconciled 2026-12-11 against a filed 2025 married-filing-jointly federal return (as amended) and Kansas K-40, and a filed single-filer federal return and K-40, to the dollar on AGI, itemized deductions, tax, net investment income tax, Form 8606, HSA and Kansas tax. The only differences were the dividend QBI deduction, the foreign tax credit and the 2025 energy credit. The first two are now modeled (the REIT-dividend deduction and the Form 1116 credit were checked line by line against the filed Form 8995 and Form 1116); the energy credit is still not modeled. Not exercised by either return and still marked unverified: medical expense limits, Kansas and Missouri estimated-tax penalty rules, the Missouri and Kansas City earnings tax paths, and form line labels.",
   "federal": {
     "ordinaryBrackets": {
       "source": "IRS Rev. Proc. 2024-40 §3.01; Tax Foundation and BPC 2025 tables",
@@ -93,6 +93,20 @@
       "rate": 0.038,
       "threshold": { "single": 200000, "mfj": 250000 }
     },
+    "qbi": {
+      "source": "IRC §199A; Instructions for Form 8995 (2025)",
+      "asOf": "2026-12-11",
+      "verified": true,
+      "note": "Only the deduction on qualified REIT dividends (1099-DIV box 5) is modeled. Business income, PTP income and loss carryforwards are not. The W-2 wage and property limits and the specified-service phase-out apply to business income, not to REIT dividends. The deduction is capped at this rate times taxable income before the deduction, minus net capital gain increased by qualified dividends.",
+      "rate": 0.2
+    },
+    "foreignTaxCredit": {
+      "source": "IRC §901 and §904(j); Instructions for Form 1116 (2025); IRS Publication 514",
+      "asOf": "2026-12-11",
+      "verified": true,
+      "note": "Passive foreign taxes reported on 1099-DIV or 1099-INT. At or below the direct limit the credit goes on Schedule 3 line 1 with no Form 1116 and no income limit. Above it Form 1116 is required; the engine then applies the simple limit (tax times foreign-source income over taxable income) and leaves out the qualified-dividend rate adjustment, which rarely changes the result.",
+      "directLimit": { "single": 300, "mfj": 600 }
+    },
     "socialSecurity": {
       "source": "IRC §86",
       "asOf": "1993-08-10",
@@ -156,6 +170,9 @@
       "seniorDeduction": "1040 line 13b (Schedule 1-A)",
       "nonItemizerCharity": "1040 line 12 (non-itemizer charitable)",
       "totalDeductions": "1040 line 14",
+      "qbiDeduction": "1040 line 13a (Form 8995)",
+      "foreignTaxCredit": "Schedule 3 line 1 (Form 1116)",
+      "taxAfterCredits": "1040 line 22",
       "taxableIncome": "1040 line 15",
       "incomeTax": "1040 line 16",
       "niit": "Schedule 2 line 12 (Form 8960)",

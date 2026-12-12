@@ -96,20 +96,20 @@ A year marked `scaffold` shows a warning banner on every tab until it is complet
 
 ## Running the tests
 
-The tests check every intermediate figure of 73 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
+The tests check every intermediate figure of 81 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
 
-- **In a browser:** open `tests/index.html`. The top line should say "73 passed, 0 failed".
+- **In a browser:** open `tests/index.html`. The top line should say "81 passed, 0 failed".
 - **With Node.js (optional):** `node tests/run-node.js`. Add `-v` to list every check. It also confirms no tax constant was typed into the program code.
 
 If you changed a number in the current year's tables and a test fails, that is expected only if the test was written with the old number; otherwise the failure points at the exact step that changed.
 
 ## Reconciliation before trusting a year
 
-Hand-built test cases prove the engine is internally consistent. Only a filed return proves it matches reality. Before marking a year `verified`, enter a real filed return for that year and compare the Results tab line by line. Investigate any difference over a few dollars rather than rounding it away. The 2025 tables were reconciled this way against two filed returns (one married filing jointly, one single) and are marked verified; the only differences were the dividend QBI deduction, foreign tax credit and energy credit, which the tool does not model. Groups those returns did not exercise stay marked unverified on the Tax tables tab.
+Hand-built test cases prove the engine is internally consistent. Only a filed return proves it matches reality. Before marking a year `verified`, enter a real filed return for that year and compare the Results tab line by line. Investigate any difference over a few dollars rather than rounding it away. The 2025 tables were reconciled this way against two filed returns (one married filing jointly, one single) and are marked verified; the only differences were the dividend QBI deduction, foreign tax credit and energy credit. The first two are now modeled and were checked against the filed Form 8995 and Form 1116 lines; the energy credit is not modeled. Groups those returns did not exercise stay marked unverified on the Tax tables tab.
 
 ## What it does not do
 
-Alternative minimum tax; self-employment, Schedule C and QBI; rental income; K-1s; foreign income; dependents and credits; education credits; energy credits; head of household and married filing separately; kiddie tax; net operating losses; states other than Kansas and Missouri; part-year residency; St. Louis earnings tax; required-minimum-distribution calculation; Social Security claiming advice; multi-year projections; charitable carryforward tracking; Form 8283 beyond a warning; Missouri itemized deductions. The conversion planner shows the cost of an amount you choose; it does not recommend one.
+Alternative minimum tax; self-employment, Schedule C and QBI from a business (only the deduction on REIT dividends, 1099-DIV box 5, is modeled); rental income; K-1s; foreign income (only the foreign tax credit on 1099-DIV foreign tax is modeled); dependents and other credits; education credits; energy credits; head of household and married filing separately; kiddie tax; net operating losses; states other than Kansas and Missouri; part-year residency; St. Louis earnings tax; required-minimum-distribution calculation; Social Security claiming advice; multi-year projections; charitable carryforward tracking; Form 8283 beyond a warning; Missouri itemized deductions. The conversion planner shows the cost of an amount you choose; it does not recommend one.
 
 ## Files
 

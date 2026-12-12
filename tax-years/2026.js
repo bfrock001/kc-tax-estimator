@@ -96,6 +96,20 @@
       "rate": 0.038,
       "threshold": { "single": 200000, "mfj": 250000 }
     },
+    "qbi": {
+      "source": "IRC §199A; Instructions for Form 8995 (2025)",
+      "asOf": "2026-12-11",
+      "verified": true,
+      "note": "Only the deduction on qualified REIT dividends (1099-DIV box 5) is modeled. Business income, PTP income and loss carryforwards are not. The W-2 wage and property limits and the specified-service phase-out apply to business income, not to REIT dividends. The deduction is capped at this rate times taxable income before the deduction, minus net capital gain increased by qualified dividends.",
+      "rate": 0.2
+    },
+    "foreignTaxCredit": {
+      "source": "IRC §901 and §904(j); Instructions for Form 1116 (2025); IRS Publication 514",
+      "asOf": "2026-12-11",
+      "verified": true,
+      "note": "Passive foreign taxes reported on 1099-DIV or 1099-INT. At or below the direct limit the credit goes on Schedule 3 line 1 with no Form 1116 and no income limit. Above it Form 1116 is required; the engine then applies the simple limit (tax times foreign-source income over taxable income) and leaves out the qualified-dividend rate adjustment, which rarely changes the result.",
+      "directLimit": { "single": 300, "mfj": 600 }
+    },
     "socialSecurity": {
       "source": "IRC §86 (statutory, not indexed); Form 1040 instructions, Social Security Benefits Worksheet",
       "asOf": "1993-08-10",
@@ -161,6 +175,9 @@
       "seniorDeduction": "1040 line 13b (Schedule 1-A)",
       "nonItemizerCharity": "1040 line 12 (non-itemizer charitable)",
       "totalDeductions": "1040 line 14",
+      "qbiDeduction": "1040 line 13a (Form 8995)",
+      "foreignTaxCredit": "Schedule 3 line 1 (Form 1116)",
+      "taxAfterCredits": "1040 line 22",
       "taxableIncome": "1040 line 15",
       "incomeTax": "1040 line 16",
       "niit": "Schedule 2 line 12 (Form 8960)",
@@ -290,10 +307,10 @@
       "mfj": 1650
     },
     "federalTaxDeduction": {
-      "source": "RSMo 143.171; MO-1040 2025 instructions, lines 12-13",
-      "asOf": "2025-12-31",
+      "source": "RSMo 143.171.2 (effective 7-1-2021); MO-1040 2025 instructions and form, lines 12-13",
+      "asOf": "2026-12-11",
       "verified": true,
-      "note": "Rows are [Missouri AGI at least, percent]. Not indexed. Capped per return.",
+      "note": "Rows are [Missouri AGI at least, percent]. Not indexed. Capped per return. The statute words the test as Missouri gross income; the MO-1040 and MO-1040A instructions apply it to Missouri adjusted gross income (line 6), which is what the engine uses. The 2026 MO-1040 is not published yet.",
       "tiers": [[0, 0.35], [25001, 0.25], [50001, 0.15], [100001, 0.05], [125001, 0]],
       "cap": { "single": 5000, "mfj": 10000 }
     },
@@ -306,17 +323,17 @@
       "capitalGainSubtractPct": 1
     },
     "nonresident": {
-      "source": "Missouri DOR Form MO-NRI 2025",
-      "asOf": "2025-12-31",
+      "source": "Missouri DOR Form MO-NRI 2025; DOR nonresident filing requirements page",
+      "asOf": "2026-12-11",
       "verified": true,
-      "note": "Must file if Missouri-source income exceeds the threshold. Income percentage rounds to a whole percent.",
+      "note": "Must file if Missouri-source income exceeds the threshold (MO-NRI says more than $600; the DOR filing page says a nonresident with less than $600 need not file, so exactly $600 is the one ambiguous case). Income percentage rounds to a whole percent.",
       "filingThreshold": 600
     },
     "estimatedTax": {
-      "source": "Missouri DOR MO-1040ES",
-      "asOf": "2025-12-31",
-      "verified": false,
-      "note": "Display only. Confirm threshold against the 2026 MO-1040ES.",
+      "source": "Missouri DOR 2026 Form MO-1040ES (Revised 12-2025); Section 143.521, RSMo",
+      "asOf": "2026-12-11",
+      "verified": true,
+      "note": "Display only. A declaration is required when Missouri estimated tax is expected to be $100 or more. No addition to tax if each installment is paid on time and the payments equal the prior year's tax or 90% of the current year's.",
       "threshold": 100,
       "safeHarborCurrentPct": 0.90,
       "safeHarborPriorPct": 1.00
@@ -324,10 +341,10 @@
   },
   "kcmo": {
     "rate": {
-      "source": "Kansas City, Missouri Code §68-381; Revenue Division RD-109 / RD-109NR",
-      "asOf": "2026-12-10",
-      "verified": false,
-      "note": "Confirm current RD-109NR line structure and the city's position on remote-work refunds with the Revenue Division before filing.",
+      "source": "Kansas City, Missouri Code §68-381; Revenue Division RD-109 / RD-109NR (current forms on kcmo.gov)",
+      "asOf": "2026-12-11",
+      "verified": true,
+      "note": "Rate (RD-109 line 5, 1%), the 260-day standard work year and the RD-109NR lines 1-5 were read from the city's current forms. The city's forms and FAQ do not mention remote work by name; the treatment of days worked from home outside the city rests on the filer's own reading and should be confirmed with the Revenue Division before filing.",
       "rate": 0.01,
       "standardWorkYear": 260
     }

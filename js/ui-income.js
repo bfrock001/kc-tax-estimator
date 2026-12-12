@@ -70,6 +70,11 @@
         field({ key: 'ltGain', label: 'Long-term capital gain (loss)', type: 'money', source: '1099-B / Schedule D', note: 'Excluding capital gain distributions, which go in the holdings table.' }),
         field({ key: 'stCarryover', label: 'Short-term capital loss carryover from last year', type: 'money', source: 'prior-year Capital Loss Carryover Worksheet line 8' }),
         field({ key: 'ltCarryover', label: 'Long-term capital loss carryover from last year', type: 'money', source: 'prior-year Capital Loss Carryover Worksheet line 13' }),
+        field({ key: 'section199aDividends', label: 'Section 199A dividends (REIT)', type: 'money', source: '1099-DIV box 5 · last year: Form 8995 line 6', note: 'Already inside the ordinary dividends above. Earns the ' + api.fmt.pct(C.get(cfg, 'federal.qbi.rate'), 0) + ' deduction.' }),
+        field({ key: 'foreignTaxPaid', label: 'Foreign tax paid', type: 'money', source: '1099-DIV box 7 / 1099-INT box 6 · last year: Schedule 3 line 1, Form 1116 line 9', note: 'Passive foreign tax on funds and stocks. Becomes a credit.', rerender: true }),
+        C.num(inp.foreignTaxPaid) > C.num(C.get(cfg, 'federal.foreignTaxCredit.directLimit.' + (mfj ? 'mfj' : 'single')))
+          ? field({ key: 'foreignSourceIncome', label: 'Foreign-source income', type: 'money', source: 'broker\'s foreign tax summary · last year: Form 1116 line 15', note: 'Needed to check the Form 1116 limit. Foreign tax above $' + C.num(C.get(cfg, 'federal.foreignTaxCredit.directLimit.' + (mfj ? 'mfj' : 'single'))) + ' requires that form.' })
+          : null,
         field({ key: 'otherIncome', label: 'Other taxable income', type: 'money', source: 'Schedule 1', note: 'Catch-all for small items (e.g. a taxable state refund).' })
       ];
       var inv = section('Investment income', null, invFields);
