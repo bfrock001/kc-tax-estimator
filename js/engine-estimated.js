@@ -12,7 +12,7 @@
    * annualization). Balances, basis, carryovers, ages and prior-year figures are not. */
   var SCALE_KEYS = ['wages', 'pension', 'plan401k', 'iraDist', 'inheritedIraDist', 'rothConversion', 'interest',
     'usTreasuryInterest', 'taxExemptNonKS', 'taxExemptKS', 'taxExemptMoIssuers', 'stGain', 'ltGain', 'otherIncome',
-    'ssBenefits', 'spouseSsBenefits', 'medicarePremiums', 'hsaDirect', 'hsaPayroll', 'otherAdjustments',
+    'ssBenefits', 'spouseSsBenefits', 'medicarePremiums', 'hsaDirect', 'hsaPayroll', 'spouseHsaDirect', 'spouseHsaPayroll', 'otherAdjustments',
     'healthPremiums', 'ltcPremiumsYou', 'ltcPremiumsSpouse', 'dentalVision', 'prescriptions', 'doctorOther',
     'realEstateTax', 'stateLocalIncomeTaxManual', 'saltPriorYearPaid', 'personalPropertyTax', 'mortgageInterest',
     'mortgageInsurance', 'charityCash', 'charityNonCash', 'moWages', 'ksWages', 'localWagesKCMO',

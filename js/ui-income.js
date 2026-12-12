@@ -86,8 +86,11 @@
       /* Adjustments */
       el.appendChild(section('Adjustments to income', null, [
         field({ key: 'hsaDirect', label: 'HSA contributions you made outside payroll', type: 'money', source: 'Form 8889 line 2', note: 'Only money you deposited yourself. Never payroll contributions.' }),
-        field({ key: 'hsaCoverage', label: 'HSA coverage', type: 'select', options: [['self', 'Self-only'], ['family', 'Family']] }),
-        field({ key: 'hsaMonths', label: 'Months HSA-eligible', type: 'int', note: '1–12. Medicare enrollment ends eligibility.' }),
+        field({ key: 'hsaCoverage', label: 'HSA coverage', type: 'select', options: [['self', 'Self-only'], ['family', 'Family']], note: mfj ? 'With a spouse HSA: family means one family plan and one shared limit; self-only means each of you has your own plan.' : null }),
+        field({ key: 'hsaMonths', label: 'Months HSA-eligible', type: 'int', note: mfj ? '1–12, for both of you. Medicare enrollment ends eligibility.' : '1–12. Medicare enrollment ends eligibility.' }),
+        mfj ? field({ key: 'spouseHasHsa', label: 'My spouse also has an HSA', type: 'check', rerender: true }) : null,
+        mfj && inp.spouseHasHsa ? field({ key: 'spouseHsaPayroll', label: 'Spouse HSA contributions through payroll', type: 'money', source: 'Spouse W-2 box 12, code W', note: 'Already excluded from box 1. Entered only to check the limit; never deducted again.' }) : null,
+        mfj && inp.spouseHasHsa ? field({ key: 'spouseHsaDirect', label: 'Spouse HSA contributions made outside payroll', type: 'money', source: 'Form 8889 line 2, spouse copy', note: 'Only money your spouse deposited. Never payroll contributions.' }) : null,
         field({ key: 'otherAdjustments', label: 'Other adjustments to income', type: 'money', source: 'Schedule 1 Part II' })
       ]));
 

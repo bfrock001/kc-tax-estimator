@@ -44,7 +44,7 @@
 
   /* ---------- state ---------- */
   var years = T.years();
-  var state = { year: null, input: null, store: null, dayLogs: null, overrides: null, ui: null, result: null, error: null };
+  var state = { year: null, input: null, store: null, overrides: null, ui: null, result: null, error: null };
 
   function defaultYear() {
     var now = new Date();
@@ -56,14 +56,13 @@
 
   function load() {
     state.store = S.loadInputs();
-    state.dayLogs = S.loadDayLogs();
     state.overrides = S.loadOverrides(years);
-    state.ui = Object.assign({ tab: 'setup', showPlanner: false, chartMax: null, kcmoMonth: null }, S.loadUi());
+    state.ui = Object.assign({ tab: 'setup', showPlanner: false, chartMax: null }, S.loadUi());
     var y = state.store.currentYear && years.indexOf(state.store.currentYear) !== -1 ? state.store.currentYear : defaultYear();
     selectYear(y, true);
   }
 
-  var PROFILE_KEYS = ['filingStatus', 'birthYear', 'birthMonth', 'spouseBirthYear', 'spouseBirthMonth', 'residence', 'workState', 'worksInKCMO', 'paysEstimates', 'profileName', 'kcmo'];
+  var PROFILE_KEYS = ['filingStatus', 'birthYear', 'birthMonth', 'spouseBirthYear', 'spouseBirthMonth', 'residence', 'workState', 'worksInKCMO', 'paysEstimates', 'profileName'];
 
   function selectYear(y, initial) {
     state.year = y;
@@ -71,7 +70,6 @@
     var inp = state.store.years[y];
     if (!inp) {
       inp = C.defaultInput(y);
-      delete inp.dayLog;
       /* carry the profile forward from the most recent other year */
       var other = Object.keys(state.store.years).map(Number).sort().reverse()[0];
       if (other) PROFILE_KEYS.forEach(function (k) { if (state.store.years[other][k] !== undefined) inp[k] = JSON.parse(JSON.stringify(state.store.years[other][k])); });
@@ -79,7 +77,6 @@
       state.store.years[y] = inp;
     }
     state.input = inp;
-    if (!state.dayLogs[y]) state.dayLogs[y] = {};
     if (!initial) persist();
     recompute();
   }
@@ -88,7 +85,6 @@
 
   function fullInput() {
     var i = JSON.parse(JSON.stringify(state.input));
-    i.dayLog = state.dayLogs[state.year] || {};
     i.year = state.year;
     return i;
   }
@@ -103,7 +99,7 @@
   function persist() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
-      S.saveInputs(state.store); S.saveDayLogs(state.dayLogs); S.saveUi(state.ui);
+      S.saveInputs(state.store); S.saveUi(state.ui);
     }, 250);
   }
 
@@ -119,11 +115,6 @@
       mutator(state.input);
       persist(); recompute();
       if (opts && opts.rerender) render(); else refreshSummary();
-    },
-    setDayLog: function (mutator, opts) {
-      mutator(state.dayLogs[state.year]);
-      persist(); recompute();
-      if (opts && opts.rerender === false) refreshSummary(); else render();
     },
     setUi: function (k, v, rerender) { state.ui[k] = v; persist(); if (rerender !== false) render(); },
     setOverride: function (newCfg) {
@@ -287,7 +278,7 @@
 
       /* scenarios */
       var sc = h('div', { class: 'card' }, h('h3', null, 'Scenarios'),
-        h('p', { class: 'muted' }, 'A scenario is a file on your computer holding every input for this year (including the day log). Save one per idea, e.g. 2026-conversion-80k.json, then compare two side by side.'));
+        h('p', { class: 'muted' }, 'A scenario is a file on your computer holding every input for this year. Save one per idea, e.g. 2026-conversion-80k.json, then compare two side by side.'));
       var nameIn = h('input', { type: 'text', value: (thisYear + '-scenario'), 'aria-label': 'Scenario file name' });
       sc.appendChild(h('div', { class: 'row' }, nameIn,
         h('button', { type: 'button', on: { click: function () {
@@ -297,11 +288,8 @@
         fileButton('Load scenario', function (text) {
           var o = S.parseScenario(text);
           if (years.indexOf(o.year) === -1) throw new Error('This scenario is for ' + o.year + ', which this copy of the tool has no tables for.');
-          if (!root.confirm('Replace your current ' + o.year + ' inputs (and day log) with "' + (o.name || 'scenario') + '"?')) return;
-          var inp2 = C.normalizeInput(o.input);
-          state.dayLogs[o.year] = inp2.dayLog || {};
-          delete inp2.dayLog;
-          var raw = JSON.parse(JSON.stringify(o.input)); delete raw.dayLog;
+          if (!root.confirm('Replace your current ' + o.year + ' inputs with "' + (o.name || 'scenario') + '"?')) return;
+          var raw = JSON.parse(JSON.stringify(o.input)); delete raw.dayLog; delete raw.kcmo;
           state.store.years[o.year] = raw;
           api.selectYear(o.year);
         })));
@@ -316,9 +304,9 @@
       el.appendChild(sc);
 
       el.appendChild(h('div', { class: 'card' }, h('h3', null, 'Data on this device'),
-        h('p', { class: 'muted' }, 'Inputs autosave in this browser only. Nothing is sent anywhere. Clearing removes inputs, day logs and edited tables for every year from this browser.'),
+        h('p', { class: 'muted' }, 'Inputs autosave in this browser only. Nothing is sent anywhere. Clearing removes inputs and edited tables for every year from this browser.'),
         h('button', { type: 'button', class: 'danger', on: { click: function () {
-          if (!root.confirm('Delete all saved inputs, day logs and edited tax tables from this browser? This cannot be undone. (Saved scenario files are not affected.)')) return;
+          if (!root.confirm('Delete all saved inputs and edited tax tables from this browser? This cannot be undone. (Saved scenario files are not affected.)')) return;
           S.clearAll(); load(); render();
         } } }, 'Clear all saved data')));
     }

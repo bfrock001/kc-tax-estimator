@@ -4,7 +4,6 @@
   --accent: #1f5fa8; --accent-soft: #e7f0fa; --ok: #1d7a46; --ok-soft: #e6f4ec;
   --warn: #8a5a00; --warn-soft: #fff4dc; --err: #a32020; --err-soft: #fde8e8;
   --s1: #1f5fa8; --s2: #c2581b;
-  --office: #d64f4f; --remote: #2e8b57; --travelOut: #5fa77c; --travelIn: #e3895a; --leave: #9aa3ad;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -136,28 +135,6 @@ svg.chart .mlabel { fill: #111; font-weight: 600; }
 svg.chart .hoverline { stroke: #999; }
 svg.chart .hoverbox { fill: #fff; stroke: #bbb; }
 
-/* day log */
-.totals { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.4rem; }
-.tot { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0.3rem 0.6rem; display: flex; flex-direction: column; min-width: 6rem; }
-.tot-v { font-weight: 650; font-size: 1.1rem; }
-.tot-l { font-size: 0.75rem; color: var(--muted); }
-.month-nav select { width: auto; }
-.month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; max-width: 34rem; margin: 0.4rem 0 0.8rem; }
-.dow { text-align: center; font-size: 0.75rem; color: var(--muted); }
-.day { aspect-ratio: 1 / 1; min-height: 2.6rem; border: 1px solid var(--line); border-radius: 5px; background: #fff; color: var(--ink); padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.8rem; cursor: pointer; }
-.day.empty { visibility: hidden; }
-.day.weekend { background: #f0f1f3; color: var(--muted); }
-.day.unlogged { background: #fff; border-style: dashed; }
-.day .dnum { font-weight: 600; }
-.day .dcat { font-size: 0.62rem; }
-.day.c-office { background: var(--office); color: #fff; border-color: var(--office); }
-.day.c-remote { background: var(--remote); color: #fff; border-color: var(--remote); }
-.day.c-travelOut { background: var(--travelOut); color: #fff; border-color: var(--travelOut); }
-.day.c-travelIn { background: var(--travelIn); color: #fff; border-color: var(--travelIn); }
-.day.c-leave { background: var(--leave); color: #fff; border-color: var(--leave); }
-.day.partial { box-shadow: inset 0 0 0 3px #ffd54a; }
-.daytable td { white-space: nowrap; }
-
 /* tax tables */
 .group { border-top: 1px solid var(--line); padding-top: 0.6rem; margin-top: 0.6rem; }
 .group:first-of-type { border-top: 0; margin-top: 0; }
@@ -172,14 +149,6 @@ svg.chart .hoverbox { fill: #fff; stroke: #bbb; }
 .badge-validation-only { background: var(--accent-soft); color: var(--accent); }
 .badge-edited { background: var(--accent-soft); color: var(--accent); }
 
-/* KCMO packet on screen */
-.packet { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
-.packet .page { border-top: 2px solid var(--line); padding-top: 0.8rem; margin-top: 1rem; }
-.packet .page:first-of-type { border-top: 0; margin-top: 0; }
-.method { background: var(--bg); border-left: 3px solid var(--accent); padding: 0.5rem 0.7rem; }
-.letter p { max-width: 40rem; }
-.sign p { margin: 1.1rem 0; }
-
 @media (max-width: 640px) {
   body { font-size: 15px; }
   .top { position: static; }
@@ -189,8 +158,6 @@ svg.chart .hoverbox { fill: #fff; stroke: #bbb; }
   .grid { grid-template-columns: 1fr; }
   .meta { grid-template-columns: 1fr; }
   .summary { gap: 0.2rem 0.8rem; }
-  .month-grid { max-width: 100%; }
-  .day { min-height: 2.9rem; }
   table.kv th { width: 55%; }
 }
 
@@ -198,10 +165,10 @@ svg.chart .hoverbox { fill: #fff; stroke: #bbb; }
   @page { margin: 0.6in; }
   body { background: #fff; font-size: 10.5pt; }
   .top { position: static; border: 0; }
-  .tabs, .print-btn, button, .button, .hidden-file, select[aria-label="Month"] { display: none !important; }
+  .tabs, .print-btn, button, .button, .hidden-file { display: none !important; }
   .summary { background: none; border-bottom: 1px solid #999; padding-left: 0; }
   main { max-width: none; padding: 0; }
-  .card, .stat, .packet { border-color: #bbb; break-inside: avoid-page; box-shadow: none; }
+  .card, .stat { border-color: #bbb; break-inside: avoid-page; box-shadow: none; }
   details.card > summary::before { content: ""; }
   details:not([open]) > :not(summary) { display: none; }
   .disclaimer { position: static; border-top: 1px solid #999; margin-top: 1rem; }
@@ -209,10 +176,4 @@ svg.chart .hoverbox { fill: #fff; stroke: #bbb; }
   input.missing { background: none; }
   .chart-box { min-height: 0; }
   a { color: inherit; text-decoration: none; }
-  /* KCMO packet printing: only the packet, one deliverable per page */
-  body.print-packet .top, body.print-packet #banner, body.print-packet .no-print-packet, body.print-packet h2.no-print-packet { display: none !important; }
-  body.print-packet .packet { border: 0; padding: 0; }
-  body.print-packet .packet .page { break-before: page; border-top: 0; margin-top: 0; }
-  body.print-packet .packet .page:first-of-type { break-before: auto; }
-  body:not(.print-packet) .packet { break-before: page; }
 }

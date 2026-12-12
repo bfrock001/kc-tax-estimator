@@ -3,37 +3,14 @@
  *   { id, name, year, kind: 'federal'|'all'|'kcmo'|'planner'|'payplan', exact: true|false,
  *     asOf: 'YYYY-MM-DD',                    // payplan only: the date the plan is run as of
  *     patch: { 'config.path': value },       // test-only config values, e.g. for a scaffold year
- *     input: { ...input fields..., dayLogPattern: [...] },
+ *     input: { ...input fields... },
  *     expect: { 'result.path': 123.45 | true | 'text' | {gt: n} | {lt: n} | {same: 'other.path'} },
  *     warnings: ['code', ...],                // warning codes that must be present
- *     tol: 0.01 }
- * dayLogPattern items fill weekdays of the case year in order:
- *   { cat: 'remote', count: 200, partial: false }  (continues where the previous item stopped)
- *   { cat: 'office', from: '2026-07-01', to: '2026-12-31' } (all weekdays in a range) */
+ *     tol: 0.01 } */
 (function (root) {
   'use strict';
   var TA = root.TaxApp;
   var C = TA.common;
-
-  function expandDayLog(year, pattern) {
-    var log = {};
-    var cursor = C.parseDate(year + '-01-01');
-    var end = C.parseDate(year + '-12-31');
-    function isWd(t) { var d = new Date(t).getUTCDay(); return d !== 0 && d !== 6; }
-    pattern.forEach(function (p) {
-      var entry = function () { return { cat: p.cat, partial: !!p.partial, location: '', evidence: 'test', basis: 'test', note: '' }; };
-      if (p.from) {
-        for (var t = C.parseDate(p.from); t <= C.parseDate(p.to); t += C.DAY) if (isWd(t)) log[C.fmtDate(t)] = entry();
-        return;
-      }
-      var n = 0;
-      while (n < p.count && cursor <= end) {
-        if (isWd(cursor)) { log[C.fmtDate(cursor)] = entry(); n++; }
-        cursor += C.DAY;
-      }
-    });
-    return log;
-  }
 
   function prepare(tc) {
     var cfg = TA.tables.shippedConfig(tc.year);
@@ -41,7 +18,6 @@
     Object.keys(tc.patch || {}).forEach(function (p) { TA.tables.setPath(cfg, p, tc.patch[p]); });
     var input = JSON.parse(JSON.stringify(tc.input || {}));
     input.year = tc.year;
-    if (input.dayLogPattern) { input.dayLog = expandDayLog(tc.year, input.dayLogPattern); delete input.dayLogPattern; }
     return { cfg: cfg, input: input };
   }
 
@@ -115,5 +91,5 @@
     };
   }
 
-  root.TestHarness = { runAll: runAll, check: check, run: run, expandDayLog: expandDayLog };
+  root.TestHarness = { runAll: runAll, check: check, run: run };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -97,21 +97,47 @@
     var months = C.clamp(Math.round(inp.hsaMonths || 12), 0, 12);
     var cov = inp.hsaCoverage === 'family' ? 'family' : 'self';
     hsa.baseLimit = hsaCfg.limit[cov];
-    hsa.catchUp = you.age !== null && you.age >= hsaCfg.catchUpAge ? hsaCfg.catchUp : 0;
     hsa.months = months;
-    hsa.limit = (hsa.baseLimit + hsa.catchUp) * months / 12;
-    hsa.payroll = inp.hsaPayroll;
-    hsa.direct = inp.hsaDirect;
-    hsa.deductible = Math.max(0, Math.min(hsa.direct, hsa.limit - hsa.payroll));
-    hsa.excess = Math.max(0, hsa.direct + hsa.payroll - hsa.limit);
-    if (hsa.payroll > 0 && hsa.direct > 0) {
-      warnings.push({ level: 'error', code: 'hsa-double-dip', message: 'STOP: you show HSA contributions through payroll (W-2 box 12, code W) AND a deductible HSA contribution. Payroll contributions are already excluded from W-2 box 1; entering them again here deducts them twice. Only enter money you deposited yourself outside of payroll.' });
+    /* One account per spouse who has an HSA. Each account carries its own 55+ catch-up. With
+     * family coverage the spouses share one family limit (Form 8889 line 3 and the instructions
+     * for lines 5 and 6): the base can be split any way they agree, so the test is the combined
+     * total plus each account's own cap. With separate self-only plans each account is tested alone. */
+    var hasSpouseHsa = fs === 'mfj' && !!inp.spouseHasHsa;
+    var accounts = [{ who: 'you', person: you, payroll: inp.hsaPayroll, direct: inp.hsaDirect }];
+    if (hasSpouseHsa) accounts.push({ who: 'spouse', person: ppl[1], payroll: inp.spouseHsaPayroll, direct: inp.spouseHsaDirect });
+    accounts.forEach(function (a) {
+      a.catchUp = a.person && a.person.age !== null && a.person.age >= hsaCfg.catchUpAge ? hsaCfg.catchUp : 0;
+      a.cap = (hsa.baseLimit + a.catchUp) * months / 12;
+      a.total = a.payroll + a.direct;
+      a.deductible = Math.max(0, Math.min(a.direct, a.cap - a.payroll));
+      a.over = Math.max(0, a.total - a.cap);
+    });
+    hsa.accounts = accounts.map(function (a) { return { who: a.who, catchUp: a.catchUp, cap: a.cap, payroll: a.payroll, direct: a.direct, deductible: a.deductible, over: a.over }; });
+    hsa.shared = hasSpouseHsa && cov === 'family';
+    hsa.catchUp = accounts[0].catchUp;
+    hsa.payroll = sum(accounts.map(function (a) { return a.payroll; }));
+    hsa.direct = sum(accounts.map(function (a) { return a.direct; }));
+    var overSum = sum(accounts.map(function (a) { return a.over; }));
+    if (hsa.shared) {
+      hsa.limit = (hsa.baseLimit + sum(accounts.map(function (a) { return a.catchUp; }))) * months / 12;
+      hsa.deductible = Math.min(sum(accounts.map(function (a) { return a.deductible; })), Math.max(0, hsa.limit - hsa.payroll));
+      hsa.excess = Math.max(overSum, hsa.direct + hsa.payroll - hsa.limit);
+    } else {
+      hsa.limit = sum(accounts.map(function (a) { return a.cap; }));
+      hsa.deductible = sum(accounts.map(function (a) { return a.deductible; }));
+      hsa.excess = overSum;
     }
+    accounts.forEach(function (a) {
+      if (a.payroll > 0 && a.direct > 0) {
+        warnings.push({ level: 'error', code: 'hsa-double-dip', message: 'STOP: ' + (a.who === 'you' ? 'you show' : 'your spouse shows') + ' HSA contributions through payroll (W-2 box 12, code W) AND a deductible HSA contribution. Payroll contributions are already excluded from W-2 box 1; entering them again here deducts them twice. Only enter money deposited outside of payroll.' });
+      }
+      if (a.person && a.person.age !== null && a.person.age >= 65 && a.total > 0 && months === 12) {
+        warnings.push({ level: 'warn', code: 'hsa-medicare', message: (a.who === 'you' ? 'You are' : 'Your spouse is') + ' 65 or older and shows a full year of HSA eligibility. Once enrolled in Medicare (including Part A, which can be backdated up to six months when claiming Social Security), contributions are not allowed. Set the months HSA-eligible.' });
+      }
+    });
     if (hsa.excess > 0) {
-      warnings.push({ level: 'error', code: 'hsa-over-limit', message: 'HSA contributions total $' + Math.round(hsa.direct + hsa.payroll) + ', above the $' + Math.round(hsa.limit) + ' limit for ' + cov + ' coverage, ' + months + ' month(s), age ' + (you.age === null ? '?' : you.age) + '. Only the amount within the limit is deducted; the excess is subject to a 6% excise tax unless withdrawn.' });
-    }
-    if (you.age !== null && you.age >= 65 && (hsa.direct + hsa.payroll) > 0 && months === 12) {
-      warnings.push({ level: 'warn', code: 'hsa-medicare', message: 'You are 65 or older and show a full year of HSA eligibility. Once enrolled in Medicare (including Part A, which can be backdated up to six months when you claim Social Security), you may not contribute. Set the months HSA-eligible.' });
+      var ages = accounts.map(function (a) { return a.person && a.person.age !== null ? a.person.age : '?'; }).join(' and ');
+      warnings.push({ level: 'error', code: 'hsa-over-limit', message: 'HSA contributions total $' + Math.round(hsa.direct + hsa.payroll) + ', above the $' + Math.round(hsa.limit) + (hsa.shared ? ' combined family limit for the two of you' : ' limit') + (hsa.shared ? ', ' : ' for ' + cov + ' coverage, ') + months + ' month(s), age ' + ages + '. Only the amount within the limit is deducted; the excess is subject to a 6% excise tax unless withdrawn.' });
     }
     r.hsa = hsa;
     r.adjustments = hsa.deductible + inp.otherAdjustments;

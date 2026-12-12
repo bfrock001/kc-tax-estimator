@@ -176,5 +176,70 @@
     note: 'Balance before 200,000 less 50,000 converted and 10,000 distributed leaves 140,000 on December 31. Ratio 20,000 / (140,000 + 10,000 + 50,000) = 10%: 5,000 of the conversion and 1,000 of the distribution are tax-free, so 45,000 + 9,000 are taxable.',
     input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1962, rothConversion: 50000, iraDist: 10000, iraBasis: 20000, iraBalanceBefore: 200000 },
     expect: { 'form8606.yearEndBalance': 140000, 'form8606.ratio': 0.1, 'form8606.taxableConversion': 45000, 'form8606.taxableDistribution': 9000 }
+  },
+  {
+    id: 58, name: 'Spouse HSA, family coverage: the two of you share one family limit', year: 2026, kind: 'federal',
+    note: 'Ages 64 and 62, so both add the 1,000 catch-up: 8,750 + 1,000 + 1,000 = 10,750 combined. Each puts in 5,400 (10,800 total), which is under each account\'s own cap of 9,750 but 50 over the combined limit. Deduction 10,750, excess 50, AGI 100,000 - 10,750 = 89,250.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1964, hsaCoverage: 'family', spouseHasHsa: true, hsaDirect: 5400, spouseHsaDirect: 5400, wages: 100000 },
+    expect: { 'hsa.shared': true, 'hsa.limit': 10750, 'hsa.deductible': 10750, 'hsa.excess': 50, adjustments: 10750, agi: 89250 },
+    warnings: ['hsa-over-limit']
+  },
+  {
+    id: 59, name: 'Spouse HSA, family coverage: an uneven split is fine up to each account\'s own cap', year: 2026, kind: 'federal',
+    note: 'Combined limit 10,750. You deposit 9,000 and your spouse 1,750 = 10,750. Your cap is 8,750 + 1,000 = 9,750, so 9,000 fits. Everything is deductible and there is no excess. A split of 10,500 and 250 would put 750 over your own account\'s cap: deduction 9,750 + 250 = 10,000, excess 750 (next case).',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1964, hsaCoverage: 'family', spouseHasHsa: true, hsaDirect: 9000, spouseHsaDirect: 1750, wages: 100000 },
+    expect: { 'hsa.limit': 10750, 'hsa.deductible': 10750, 'hsa.excess': 0, agi: 89250 }
+  },
+  {
+    id: 60, name: 'Spouse HSA, family coverage: one account over its own cap even though the total fits', year: 2026, kind: 'federal',
+    note: 'You deposit 10,500 and your spouse 250 (total 10,750, equal to the combined limit). Your account may hold at most 8,750 + 1,000 = 9,750, so 750 is excess. Deductible: 9,750 + 250 = 10,000, below the combined 10,750, so no further cut.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1964, hsaCoverage: 'family', spouseHasHsa: true, hsaDirect: 10500, spouseHsaDirect: 250, wages: 100000 },
+    expect: { 'hsa.deductible': 10000, 'hsa.excess': 750, adjustments: 10000, agi: 90000 },
+    warnings: ['hsa-over-limit']
+  },
+  {
+    id: 61, name: 'Spouse HSA, separate self-only plans: each of you has your own limit', year: 2026, kind: 'federal',
+    note: 'Each is 55 or older, so each limit is 4,400 + 1,000 = 5,400 and the two add to 10,800. 5,400 each is fully deductible with no excess. If each put in 5,500 instead, each would be 100 over: excess 200, deduction 10,800.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1964, hsaCoverage: 'self', spouseHasHsa: true, hsaDirect: 5400, spouseHsaDirect: 5400, wages: 100000 },
+    expect: { 'hsa.shared': false, 'hsa.limit': 10800, 'hsa.deductible': 10800, 'hsa.excess': 0, adjustments: 10800, agi: 89200 }
+  },
+  {
+    id: 62, name: 'Spouse HSA, separate self-only plans: each account is tested alone', year: 2026, kind: 'federal',
+    note: 'Each put in 5,500 against a 5,400 limit: each is 100 over, so excess 200 and the deduction is 5,400 + 5,400 = 10,800. One account\'s room cannot cover the other\'s excess when the plans are separate.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1964, hsaCoverage: 'self', spouseHasHsa: true, hsaDirect: 5500, spouseHsaDirect: 5500, wages: 100000 },
+    expect: { 'hsa.deductible': 10800, 'hsa.excess': 200, agi: 89200 },
+    warnings: ['hsa-over-limit']
+  },
+  {
+    id: 63, name: 'Spouse HSA: the catch-up needs the spouse to be 55, and months prorate', year: 2026, kind: 'federal',
+    note: 'Family coverage, you are 64 (catch-up) and your spouse is 46 (none): 8,750 + 1,000 = 9,750. Deposits 5,000 + 4,850 = 9,850 are 100 over: deduction 9,750, excess 100. Six eligible months would prorate a 9,750 + 1,000 limit to (8,750 + 1,000 + 1,000) x 6/12 = 5,375 when both are 55 or older (case 64).',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1980, hsaCoverage: 'family', spouseHasHsa: true, hsaDirect: 5000, spouseHsaDirect: 4850, wages: 100000 },
+    expect: { 'hsa.limit': 9750, 'hsa.deductible': 9750, 'hsa.excess': 100, agi: 90250 },
+    warnings: ['hsa-over-limit']
+  },
+  {
+    id: 64, name: 'Spouse HSA, family coverage: six eligible months prorate the shared limit', year: 2026, kind: 'federal',
+    note: '(8,750 + 1,000 + 1,000) x 6/12 = 5,375. Deposits of 3,000 + 2,375 = 5,375 are exactly at the limit: deduction 5,375, excess 0.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1964, hsaCoverage: 'family', hsaMonths: 6, spouseHasHsa: true, hsaDirect: 3000, spouseHsaDirect: 2375, wages: 100000 },
+    expect: { 'hsa.limit': 5375, 'hsa.deductible': 5375, 'hsa.excess': 0, agi: 94625 }
+  },
+  {
+    id: 65, name: 'Spouse HSA: payroll money counts toward the limit and a double entry is stopped', year: 2026, kind: 'federal',
+    note: 'Separate self-only plans, spouse is 62 so the limit is 5,400. Spouse shows 3,000 through payroll AND 3,000 direct: 6,000 against 5,400 is 600 over. Only 5,400 - 3,000 = 2,400 of the direct money is deductible. The double entry is flagged as an error.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1964, hsaCoverage: 'self', spouseHasHsa: true, spouseHsaPayroll: 3000, spouseHsaDirect: 3000, wages: 100000 },
+    expect: { 'hsa.deductible': 2400, 'hsa.excess': 600, agi: 97600 },
+    warnings: ['hsa-double-dip', 'hsa-over-limit']
+  },
+  {
+    id: 66, name: 'Spouse HSA figures are ignored when the box is not ticked, and for a single filer', year: 2026, kind: 'federal',
+    note: 'Spouse boxes hold 5,000 but "my spouse also has an HSA" is off, so only your own 5,400 is deducted against your 5,400 limit. A single filer with the box ticked is treated the same way: 3,000 of spouse HSA money is not counted.',
+    input: { filingStatus: 'mfj', birthYear: 1962, spouseBirthYear: 1964, hsaCoverage: 'self', spouseHasHsa: false, hsaDirect: 5400, spouseHsaDirect: 5000, wages: 100000 },
+    expect: { 'hsa.limit': 5400, 'hsa.deductible': 5400, 'hsa.excess': 0, agi: 94600 }
+  },
+  {
+    id: 67, name: 'Spouse HSA is not counted for a single filer', year: 2026, kind: 'federal',
+    note: 'Single, 64, self-only: limit 4,400 + 1,000 = 5,400. The ticked spouse box and its 3,000 are ignored; your 4,000 is deducted. AGI 100,000 - 4,000 = 96,000.',
+    input: { filingStatus: 'single', birthYear: 1962, hsaCoverage: 'self', spouseHasHsa: true, hsaDirect: 4000, spouseHsaDirect: 3000, wages: 100000 },
+    expect: { 'hsa.limit': 5400, 'hsa.deductible': 4000, agi: 96000 }
   }
 );

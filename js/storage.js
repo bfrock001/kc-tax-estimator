@@ -5,7 +5,7 @@
   var TA = root.TaxApp = root.TaxApp || {};
 
   var PREFIX = 'kcfe:v1:';
-  var KEYS = { inputs: PREFIX + 'inputs', daylog: PREFIX + 'daylog', ui: PREFIX + 'ui' };
+  var KEYS = { inputs: PREFIX + 'inputs', ui: PREFIX + 'ui' };
   function overrideKey(year) { return PREFIX + 'tableOverrides:' + year; }
 
   var available = (function () {
@@ -25,12 +25,9 @@
   }
   function remove(key) { if (available) try { root.localStorage.removeItem(key); } catch (e) { /* ignore */ } }
 
-  /* inputs: { currentYear, years: { '2026': {...input without dayLog...} } } */
+  /* inputs: { currentYear, years: { '2026': {...input...} } } */
   function loadInputs() { return read(KEYS.inputs, { currentYear: null, years: {} }); }
   function saveInputs(v) { return write(KEYS.inputs, v); }
-  /* day logs: { '2026': { 'YYYY-MM-DD': entry } } */
-  function loadDayLogs() { return read(KEYS.daylog, {}); }
-  function saveDayLogs(v) { return write(KEYS.daylog, v); }
   function loadUi() { return read(KEYS.ui, {}); }
   function saveUi(v) { return write(KEYS.ui, v); }
 
@@ -97,7 +94,7 @@
 
   TA.storage = {
     available: available, KEYS: KEYS,
-    loadInputs: loadInputs, saveInputs: saveInputs, loadDayLogs: loadDayLogs, saveDayLogs: saveDayLogs,
+    loadInputs: loadInputs, saveInputs: saveInputs, 
     loadUi: loadUi, saveUi: saveUi, loadOverrides: loadOverrides, saveOverride: saveOverride, clearOverride: clearOverride,
     clearAll: clearAll, download: download, readFile: readFile,
     scenarioJson: scenarioJson, parseScenario: parseScenario, parseYearConfig: parseYearConfig

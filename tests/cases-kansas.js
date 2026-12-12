@@ -53,7 +53,7 @@
   },
   {
     id: 29, name: 'Credit including unrefunded KCMO earnings tax', year: 2026, kind: 'all',
-    note: 'No day log, so no nonresident refund: all 800 of KCMO tax stays paid and joins the credit. MO tax 2,760.9795 + KCMO 800 = 3,560.9795 < Kansas limit 3,664.313. Kansas tax after credit 103.3335.',
+    note: 'No day counts, so no nonresident refund: all 800 of KCMO tax stays paid and joins the credit. MO tax 2,760.9795 + KCMO 800 = 3,560.9795 < Kansas limit 3,664.313. Kansas tax after credit 103.3335.',
     input: { filingStatus: 'single', birthYear: 2000, wages: 80000, moWages: 80000, workState: 'MO', worksInKCMO: true, localWagesKCMO: 80000, kcmoWithheld: 800 },
     expect: { 'fed.incomeTax': 8770, 'mo.moTax': 2760.9795, 'kcmo.creditableTax': 800, 'ks.tax': 3664.313, 'ks.credit.moTax': 2760.9795,
       'ks.credit.kcmoTax': 800, 'ks.credit.paid': 3560.9795, 'ks.credit.credit': 3560.9795, 'ks.credit.limited': false, 'ks.taxAfterCredits': 103.3335 }

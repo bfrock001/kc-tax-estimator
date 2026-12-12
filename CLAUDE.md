@@ -8,7 +8,7 @@ Static, browser-only federal + Kansas + Missouri + KCMO tax estimator. See READM
 - **No tax constants in code.** Every rate, threshold, cap, date and percentage lives in `tax-years/YEAR.js` (JSON wrapped in one assignment line). `node tests/run-node.js` greps the engine files for numeric literals; keep it clean. UI help text should read constants from the config too.
 - **Missing means null, never guessed.** Unpublished values are `null`; `TaxApp.common.need()` throws `MissingConstantError`, which `computeAll` reports per engine. Engines only `need()` what the inputs actually use.
 - **No personal figures anywhere in the repo.** Test cases use fictional people. The requirements spec (`*project request.md`) holds family details and is git-ignored; do not commit it.
-- **Out-of-scope items get no input fields** (AMT, SE, rental, K-1, dependents, HOH/MFS, other states, part-year, RMD calc, etc. — list in README).
+- **Out-of-scope items get no input fields** (AMT, SE, rental, K-1, dependents, HOH/MFS, other states, part-year, RMD calc, a KCMO day log or any per-day tracking, etc. — list in README). The KCMO tab takes two typed day counts; the filer keeps his own records.
 
 ## Architecture
 
@@ -17,7 +17,7 @@ Static, browser-only federal + Kansas + Missouri + KCMO tax estimator. See READM
 - `engine-payplan.js` `compute(input, cfg, asOfIso)` projects the dividend log (`divLog`, `divProj`) into a full-year input, reruns `computeAll`, and returns the next federal and Kansas payment from the estimated-tax rows. `ui-payplan.js` is its tab (shown with `paysEstimates`). Test cases use `kind: 'payplan'` with `asOf`.
 - `exact: false` (Results) uses the published tax-table midpoint lookup below $100k; the planner and estimated-tax annualization use exact rates.
 - Inputs are normalized by `common.normalizeInput` (numbers may arrive as strings with `$`/commas). Ages come from birth year (age at Dec 31). Medicare months for IRMAA come from birth month.
-- Storage keys: `kcfe:v1:inputs` (`{currentYear, years:{Y: input}}`), `kcfe:v1:daylog` (`{Y: {date: entry}}`), `kcfe:v1:tableOverrides:Y` (full edited config), `kcfe:v1:ui`.
+- Storage keys: `kcfe:v1:inputs` (`{currentYear, years:{Y: input}}`), `kcfe:v1:tableOverrides:Y` (full edited config), `kcfe:v1:ui`.
 - Hover help: `js/help.js` holds one entry per input (`what`, `where`, `effect`), shown by the (i) button that `api.field` adds beside each label (table headers call `TA.help.icon(key)`). Text takes config tokens (`{$path}` money, `{%path}` percent, `{#path}` number; `.*` = filing status), so no tax number is typed there. `node tests/run-node.js` fails if any input key in `js/ui*.js` has no entry or a token has no value in 2025/2026. A new input needs its help entry.
 - UI: `js/ui.js` is the core (state, api, Setup tab) and must load last; tab modules register in `TaxApp.tabs`. Typing never re-renders (focus); `rerender` fields redraw on change.
 

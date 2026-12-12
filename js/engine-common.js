@@ -108,7 +108,7 @@
 
   var NUMERIC_KEYS = [
     'wages', 'fedWithholdingW2', 'ssTaxW2', 'medicareTaxW2', 'moWages', 'moWithholding', 'ksWages', 'ksWithholding',
-    'localWagesKCMO', 'kcmoWithheld', 'hsaPayroll',
+    'localWagesKCMO', 'kcmoWithheld', 'kcmoDaysWorked', 'kcmoDaysOutside', 'hsaPayroll', 'spouseHsaPayroll', 'spouseHsaDirect',
     'pension', 'plan401k', 'iraDist', 'inheritedIraDist', 'rothConversion', 'iraYearEndBalance', 'iraBasis',
     'inheritedIraBalance', 'fedWithholding1099R', 'stateWithholding1099R',
     'interest', 'usTreasuryInterest', 'taxExemptNonKS', 'taxExemptKS', 'taxExemptMoIssuers',
@@ -135,6 +135,7 @@
     o.paysEstimates = false;
     o.hsaCoverage = 'self';
     o.hsaMonths = 12;
+    o.spouseHasHsa = false;
     o.saltIncomeTaxMode = 'auto';
     o.ack8283 = false;
     o.holdings = [];
@@ -145,8 +146,6 @@
     o.divLog = [];
     o.divProj = { mode: 'pace', remOrdinary: '', remQualified: '' };
     o.alloc = {};
-    o.kcmo = { box18Mode: 'full', partialStart: '', employeeName: '', employerName: '', employerAddress: '', officeAddress: '', jobTitle: '' };
-    o.dayLog = {};
     return o;
   }
 
@@ -156,6 +155,7 @@
     Object.keys(raw).forEach(function (k) { o[k] = raw[k]; });
     NUMERIC_KEYS.forEach(function (k) { o[k] = num(raw[k] !== undefined ? raw[k] : o[k]); });
     if (isBlank(raw.hsaMonths)) o.hsaMonths = 12;
+    o.spouseHasHsa = !!raw.spouseHasHsa;
     OPTIONAL_NUMERIC_KEYS.forEach(function (k) { o[k] = isBlank(raw[k]) ? null : num(raw[k]); });
     /* Form 8606 line 6 is the Dec 31 value AFTER the conversion and distributions. When the
      * balance before them is given, derive it, so changing the conversion keeps it consistent. */
@@ -177,8 +177,6 @@
       var src = raw[k] || [];
       o[k] = [0, 1, 2, 3].map(function (i) { return { amount: num(src[i] && src[i].amount), date: (src[i] && src[i].date) || '' }; });
     });
-    o.kcmo = Object.assign(defaultInput().kcmo, raw.kcmo || {});
-    o.dayLog = raw.dayLog || {};
     o.alloc = raw.alloc || {};
     return o;
   }

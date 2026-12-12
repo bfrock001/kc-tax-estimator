@@ -5,7 +5,7 @@ A planning tool that runs entirely in your web browser. It estimates:
 - **Federal** Form 1040 (single or married filing jointly), including Social Security taxability, capital gains stacking, the senior deduction, the SALT cap, Form 8606 basis, NIIT and the capital loss carryover.
 - **Kansas** K-40 (resident), including Schedule S modifications, Kansas itemizing on its own rules, and the credit for tax paid to Missouri and to Kansas City, Missouri.
 - **Missouri** MO-1040 nonresident with MO-A and MO-NRI.
-- **Kansas City, Missouri earnings tax** refund (RD-109 / RD-109NR) with a day log and a printable documentation packet.
+- **Kansas City, Missouri earnings tax** refund (RD-109 / RD-109NR) from two typed day counts. There is no day log or documentation packet; the filer keeps his own records.
 - **Roth conversion planner**: headroom to each threshold, a marginal-rate chart, and Medicare IRMAA tiers (information only).
 - **Estimated taxes**: Form 2210 regular vs annualized (Schedule AI) penalty, Kansas K-210, Missouri display.
 - **Hover help**: every input has a small (i) button. Hover it, tab to it, or tap it to see what the input is, where to find it, and how it affects your return.
@@ -32,7 +32,7 @@ Each person uses their own copy in their own browser. Two people sharing one bro
 | Tab | What it does |
 | --- | --- |
 | Setup | Year, filing status, birth years, where you live and work. Decides which returns run. Scenario save, load and compare. |
-| Income & deductions | Every input, each labelled with the form box it comes from. |
+| Income & deductions | Every input, each labelled with the form box it comes from. Both spouses can have an HSA: one shared family limit with family coverage, separate limits with self-only plans, each with their own 55+ catch-up. |
 | Results | Line-by-line federal, Missouri and Kansas returns with the worksheets behind them, and every warning. |
 | Conversion planner | Appears once a Roth conversion is entered (or switch it on in Setup). |
 | Estimated taxes | Appears if you tick "I pay quarterly estimated taxes". |
@@ -96,9 +96,9 @@ A year marked `scaffold` shows a warning banner on every tab until it is complet
 
 ## Running the tests
 
-The tests check every intermediate figure of 58 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
+The tests check every intermediate figure of 68 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
 
-- **In a browser:** open `tests/index.html`. The top line should say "58 passed, 0 failed".
+- **In a browser:** open `tests/index.html`. The top line should say "68 passed, 0 failed".
 - **With Node.js (optional):** `node tests/run-node.js`. Add `-v` to list every check. It also confirms no tax constant was typed into the program code.
 
 If you changed a number in the current year's tables and a test fails, that is expected only if the test was written with the old number; otherwise the failure points at the exact step that changed.
