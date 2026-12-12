@@ -25,5 +25,11 @@
     note: 'MO AGI 166,100 - 32,200 = 133,900, the same taxable income as case 32, so the same 6,112.808.',
     input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 166100, moWages: 166100, workState: 'MO' },
     expect: { 'mo.federalTaxDeduction': 0, 'mo.taxableIncome': 133900, 'mo.taxAsResident': 6112.808 }
+  },
+  {
+    id: 72, name: 'Missouri 2027 chart: top bracket reached, no federal tax deduction over 125,000', year: 2027, kind: 'all',
+    note: 'MO AGI 150,000 is over 125,000, so no federal tax deduction. Taxable 150,000 - 16,600 = 133,400. Tax 271 + 4.7% x (133,400 - 9,744) = 271 + 5,811.832 = 6,082.832.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 150000, moWages: 150000, workState: 'MO' },
+    expect: { 'mo.federalTaxDeduction': 0, 'mo.taxableIncome': 133400, 'mo.taxAsResident': 6082.832 }
   }
 );

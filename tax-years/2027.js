@@ -4,7 +4,7 @@
 {
   "year": 2027,
   "status": "scaffold",
-  "statusNote": "Partially verified. Kansas and Missouri 2027 figures and several federal items are not published yet.",
+  "statusNote": "Mostly filled from primary sources on 2026-12-11. Still open: the 2027 medical mileage rate and the April-June 2027 federal underpayment rate (not announced), the Missouri income tax chart (derived from the 2027 withholding formula until published) and the Missouri 65-and-older amount (assumed to mirror federal).",
   "federal": {
     "ordinaryBrackets": {
       "source": "IRS Rev. Proc. 2026-35 (IR-2026-133); cross-checked against published 2027 tables",
@@ -38,12 +38,12 @@
       "mfj": 33200
     },
     "age65Additional": {
-      "source": "IRS Rev. Proc. 2026-35",
-      "asOf": null,
-      "verified": false,
-      "note": "Not yet confirmed.",
-      "single": null,
-      "mfj": null
+      "source": "IRS Rev. Proc. 2026-35 section 3.15(3)",
+      "asOf": "2026-11-05",
+      "verified": true,
+      "note": "Per person. $2,100 if unmarried and not a surviving spouse, $1,700 otherwise.",
+      "single": 2100,
+      "mfj": 1700
     },
     "seniorDeduction": {
       "source": "P.L. 119-21 (OBBBA) §70103 (statutory, not indexed)",
@@ -76,13 +76,13 @@
       "nonCashWarnAppraisal": 5000
     },
     "medical": {
-      "source": "IRC §213; Rev. Proc. 2026-35 (LTC); 2027 mileage notice",
-      "asOf": null,
+      "source": "IRC §213; Rev. Proc. 2026-35 section 3.29 (LTC); 2027 mileage notice",
+      "asOf": "2026-11-05",
       "verified": false,
-      "note": "LTC caps and 2027 mileage rate not yet confirmed.",
+      "note": "LTC caps are from Rev. Proc. 2026-35. The 2027 medical mileage rate is not announced yet (the IRS normally publishes it in December); leave it blank until it is.",
       "floorPct": 0.075,
       "mileageRates": [["Jan 1 - Dec 31", null]],
-      "ltcAgeCaps": [[40, null], [50, null], [60, null], [70, null], [200, null]]
+      "ltcAgeCaps": [[40, 500], [50, 945], [60, 1890], [70, 5030], [200, 6290]]
     },
     "niit": {
       "source": "IRC §1411",
@@ -117,9 +117,9 @@
     },
     "estimatedTax": {
       "source": "IRC §6654; IRS quarterly interest rates",
-      "asOf": null,
+      "asOf": "2026-12-11",
       "verified": false,
-      "note": "Underpayment rates for 2027 quarters are announced one quarter ahead. Jan 15, 2028 is a Saturday and Jan 17 is a holiday, so the 4th installment is due Jan 18.",
+      "note": "The April-June 2027 rate is not announced yet. Underpayment rates for 2027 quarters are announced one quarter ahead. Jan 15, 2028 is a Saturday and Jan 17 is a holiday, so the 4th installment is due Jan 18.",
       "safeHarborCurrentPct": 0.90,
       "safeHarborPriorPct": 1.00,
       "safeHarborPriorHighPct": 1.10,
@@ -166,12 +166,11 @@
   },
   "kansas": {
     "brackets": {
-      "source": "KDOR 2027 booklet (not yet published)",
-      "asOf": null,
-      "verified": false,
-      "note": "Do not assume 2027 matches 2026. Copy the 2026 values here only after KDOR confirms them.",
-      "single": null,
-      "mfj": null
+      "source": "KDOR 2027 K-40ES (Rev. 7-29-26) Tax Computation Schedules; K.S.A. 79-32,110",
+      "asOf": "2026-07-29",
+      "verified": true,
+      "single": [[0, 0.052], [23000, 0.0558]],
+      "mfj": [[0, 0.052], [46000, 0.0558]]
     },
     "taxTable": {
       "source": "KDOR Kansas Tax Table (band structure)",
@@ -183,9 +182,9 @@
       "midpointOffset": 0.5,
       "bands": [[25, 25], [50, 50]]
     },
-    "standardDeduction": { "source": "KDOR 2027", "asOf": null, "verified": false, "single": null, "mfj": null },
-    "age65Additional": { "source": "KDOR 2027", "asOf": null, "verified": false, "single": null, "mfj": null },
-    "exemptions": { "source": "KDOR 2027", "asOf": null, "verified": false, "single": null, "mfj": null, "perDependent": null },
+    "standardDeduction": { "source": "KDOR 2027 K-40ES (Rev. 7-29-26) Standard Deduction Chart; K.S.A. 79-32,119(c)(2) (fixed amounts for tax year 2024 and after)", "asOf": "2026-07-29", "verified": true, "single": 3605, "mfj": 8240 },
+    "age65Additional": { "source": "K.S.A. 79-32,119(b) (fixed amounts for tax year 1998 and after)", "asOf": "2026-12-11", "verified": true, "single": 850, "mfj": 700 },
+    "exemptions": { "source": "K.S.A. 79-32,121(a) (fixed amounts for tax year 2025 and after)", "asOf": "2026-12-11", "verified": true, "single": 9160, "mfj": 18320, "perDependent": 2320 },
     "firstTimeHomeBuyer": {
       "source": "KDOR Schedule FHBS instructions (Rev. 5-2-25); K.S.A. 58-4901 et seq.",
       "asOf": "2025-05-02",
@@ -224,9 +223,10 @@
       "includesLocalTax": true
     },
     "estimatedTax": {
-      "source": "KDOR 2027 K-210 (not yet published)",
-      "asOf": null,
+      "source": "KDOR 2027 K-40ES (Rev. 7-29-26); KDOR Penalty and Interest page (8 percent for 2027)",
+      "asOf": "2026-12-11",
       "verified": false,
+      "note": "The 2027 rate and due dates are confirmed. The annualization factors are carried from the 2026 K-210 because the 2027 K-210 is not published yet.",
       "threshold": 500,
       "safeHarborCurrentPct": 0.90,
       "safeHarborPriorPct": 1.00,
@@ -234,18 +234,19 @@
       "annualizedPcts": [0.225, 0.45, 0.675, 0.90],
       "dueDates": ["2027-04-15", "2027-06-15", "2027-09-15", "2028-01-18"],
       "penaltyEndDate": "2028-04-17",
-      "penaltyRates": [["2027-01-01", null]]
+      "penaltyRates": [["2027-01-01", 0.08]]
     }
   },
   "missouri": {
     "brackets": {
-      "source": "Missouri DOR 2027 tax chart (indexed annually; not yet published)",
-      "asOf": null,
+      "source": "Missouri DOR 2027 Withholding Tax Formula (rev. 11/30/2026), annual percentage table; RSMo 143.011",
+      "asOf": "2026-11-30",
       "verified": false,
-      "chart": null
+      "note": "Thresholds and rates are from the DOR 2027 withholding formula. The cumulative tax at each step is computed here the same way the 2026 chart rounds it; replace with the DOR 2027 income tax chart when it is published.",
+      "chart": [[0, 0, 0], [1392, 0.02, 0], [2784, 0.025, 28], [4176, 0.03, 63], [5568, 0.035, 104], [6960, 0.04, 153], [8352, 0.045, 209], [9744, 0.047, 271]]
     },
-    "standardDeduction": { "source": "Missouri DOR 2027 (mirrors federal)", "asOf": null, "verified": false, "single": null, "mfj": null },
-    "age65Additional": { "source": "Missouri DOR 2027", "asOf": null, "verified": false, "single": null, "mfj": null },
+    "standardDeduction": { "source": "Missouri DOR 2027 Withholding Tax Formula (rev. 11/30/2026), annual standard deduction; mirrors the federal amount", "asOf": "2026-11-30", "verified": true, "single": 16600, "mfj": 33200 },
+    "age65Additional": { "source": "Mirrors the federal additional standard deduction (IRS Rev. Proc. 2026-35 section 3.15(3)); Missouri 2027 year-changes page not yet published", "asOf": "2026-12-11", "verified": false, "single": 2100, "mfj": 1700 },
     "federalTaxDeduction": {
       "source": "RSMo 143.171 (not indexed; confirm still in effect)",
       "asOf": "2025-12-31",

@@ -76,5 +76,11 @@
     note: 'Joint limit is 6,000; 5,000 is fully subtracted. Wages 90,000 = federal AGI. KAGI 85,000. Taxable 85,000 - 8,240 - 18,320 = 58,440. Tax 46,000 x 5.2% + 12,440 x 5.58% = 2,392 + 694.152 = 3,086.152.',
     input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1982, wages: 90000, ksFthbContribution: 5000 },
     expect: { 'fed.agi': 90000, 'ks.subtractions.homeBuyer': 5000, 'ks.subtractions.homeBuyerLimit': 6000, 'ks.kagi': 85000, 'ks.taxableIncome': 58440, 'ks.tax': 3086.152 }
+  },
+  {
+    id: 71, name: 'Kansas 2027 single: statutory deduction and exemption with the 2027 K-40ES rates', year: 2027, kind: 'all',
+    note: 'Wages 60,000. Taxable 60,000 - 3,605 - 9,160 = 47,235. Tax 23,000 x 5.2% + 24,235 x 5.58% = 1,196 + 1,352.313 = 2,548.313.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 60000 },
+    expect: { 'ks.kagi': 60000, 'ks.deduction': 3605, 'ks.exemption': 9160, 'ks.taxableIncome': 47235, 'ks.tax': 2548.313 }
   }
 );
