@@ -154,6 +154,45 @@
     }
   };
 
+  /* Switching $ <-> % converts the figure, so a dollar amount is never read as a percent. */
+  function convertQualified(value, ordinary, to) {
+    if (C.isBlank(value)) return '';
+    var o = C.num(ordinary), v = C.num(value);
+    if (!(o > 0)) return to === 'pct' && v <= 100 ? String(v) : '';
+    return String(to === 'pct' ? Math.round(v / o * 1e6) / 1e4 : Math.round(v * o) / 100);
+  }
+
+  /* The dollar amount a percentage works out to. */
+  function qualifiedNote(api, value, ordinary, mode) {
+    if (mode !== 'pct' || C.isBlank(value)) return '';
+    var o = C.num(ordinary);
+    return o > 0 ? '= ' + api.fmt.money(o * C.clamp(C.num(value), 0, 100) / 100) : 'of ordinary';
+  }
+
+  function qualifiedControl(api, id, label, value, mode, onValue, onMode) {
+    var h = api.h;
+    return h('div', { class: 'qual' },
+      h('input', { id: id, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num money', 'aria-label': label, placeholder: '0',
+        value: C.isBlank(value) || value === 0 ? '' : String(value), on: { input: function (e) { onValue(e.target.value); } } }),
+      h('select', { 'aria-label': label + ': dollars or percent', on: { change: function (e) { onMode(e.target.value); } } },
+        [['usd', '$'], ['pct', '%']].map(function (o) { return h('option', { value: o[0], selected: o[0] === mode ? 'selected' : null }, o[1]); })));
+  }
+
+  /* The Simple totals version of the qualified field, laid out like the others. */
+  function qualifiedTotal(api) {
+    var h = api.h, inp = api.state.input;
+    var mode = inp.divQualMode === 'pct' ? 'pct' : 'usd';
+    var note = h('span', { id: 'divQualNote' }, qualifiedNote(api, inp.divQualified, inp.divOrdinary, mode) || 'Part of the ordinary total, never more.');
+    function refresh() { note.textContent = qualifiedNote(api, inp.divQualified, inp.divOrdinary, mode) || 'Part of the ordinary total, never more.'; }
+    var el = h('div', { class: 'field' },
+      h('span', { class: 'lbl' }, h('label', { for: 'f-divQualified' }, 'Qualified dividends (total)'), TA.help.icon('divQualified', 'Qualified dividends (total)')),
+      qualifiedControl(api, 'f-divQualified', 'Qualified dividends (total)', inp.divQualified, mode,
+        function (v) { api.set('divQualified', v); refresh(); },
+        function (to) { api.setDeep(function (s) { s.divQualified = convertQualified(s.divQualified, s.divOrdinary, to); s.divQualMode = to; }, { rerender: true }); }),
+      h('div', { class: 'help' }, h('span', { class: 'src' }, '1099-DIV box 1b'), ' · ', note));
+    return { el: el, refresh: refresh };
+  }
+
   /* Dividends either as totals or one row per holding. Each keeps its own figures; only the
    * selected one is counted. */
   function dividendBlock(api) {
@@ -169,9 +208,10 @@
     if (idle) out.appendChild(h('div', { class: 'alert warn small' }, mode === 'simple'
       ? 'Your rows under "By holding" are kept but not counted while Simple totals is selected.'
       : 'Your simple totals are kept but not counted while By holding is selected.'));
+    var qual = mode === 'simple' ? qualifiedTotal(api) : null;
     out.appendChild(mode === 'detail' ? holdingsTable(api) : h('div', { class: 'grid' },
-      field({ key: 'divOrdinary', label: 'Ordinary dividends (total)', type: 'money', source: '1099-DIV box 1a, all accounts added' }),
-      field({ key: 'divQualified', label: 'Qualified dividends (total)', type: 'money', source: '1099-DIV box 1b', note: 'Part of the ordinary total, never more.' }),
+      field({ key: 'divOrdinary', label: 'Ordinary dividends (total)', type: 'money', source: '1099-DIV box 1a, all accounts added', set: function (v) { api.set('divOrdinary', v); qual.refresh(); } }),
+      qual.el,
       field({ key: 'divCapGainDist', label: 'Capital gain distributions (total)', type: 'money', source: '1099-DIV box 2a' }),
       field({ key: 'divUsgo', label: 'From U.S. government obligations', type: 'money', source: 'fund company\'s yearly statement', note: 'Optional. The part of ordinary dividends Kansas and Missouri do not tax.' })));
     return out;
@@ -182,17 +222,24 @@
     var rows = inp.holdings || [];
     function upd(i, k, v, rer) { api.setDeep(function (s) { s.holdings[i][k] = v; }, { rerender: rer }); }
     var tbody = h('tbody', null, rows.map(function (r, i) {
-      function num(k, label) { return h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num money', 'aria-label': label, value: r[k] ? String(r[k]) : '', on: { input: function (e) { upd(i, k, e.target.value); } } })); }
+      function num(k, label) { return h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num money', 'aria-label': label, value: r[k] ? String(r[k]) : '', on: { input: function (e) { upd(i, k, e.target.value); refresh(); } } })); }
+      var qMode = r.qualMode === 'pct' ? 'pct' : 'usd';
+      var note = h('div', { class: 'qual-note' }, qualifiedNote(api, r.qualified, r.ordinary, qMode));
+      function refresh() { var row = api.state.input.holdings[i]; note.textContent = qualifiedNote(api, row.qualified, row.ordinary, qMode); }
       return h('tr', null,
         h('td', null, h('input', { type: 'text', value: r.name || '', 'aria-label': 'Holding name', placeholder: 'e.g. Brokerage – VTI', on: { input: function (e) { upd(i, 'name', e.target.value); } } })),
-        num('ordinary', 'Ordinary dividends'), num('qualified', 'Qualified dividends'), num('capGainDist', 'Capital gain distributions'),
+        num('ordinary', 'Ordinary dividends'),
+        h('td', null, qualifiedControl(api, null, 'Qualified dividends', r.qualified, qMode,
+          function (v) { upd(i, 'qualified', v); refresh(); },
+          function (to) { api.setDeep(function (s) { var row = s.holdings[i]; row.qualified = convertQualified(row.qualified, row.ordinary, to); row.qualMode = to; }, { rerender: true }); }), note),
+        num('capGainDist', 'Capital gain distributions'),
         h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num pct', 'aria-label': 'USGO percent', value: r.usgoPct ? String(r.usgoPct) : '', on: { input: function (e) { upd(i, 'usgoPct', e.target.value); } } })),
         h('td', { class: 'c' }, h('input', { type: 'checkbox', 'aria-label': 'Treasury fund', checked: !!r.treasuryFund, on: { change: function (e) { upd(i, 'treasuryFund', e.target.checked); } } })),
         h('td', null, h('button', { type: 'button', class: 'small', 'aria-label': 'Remove holding', on: { click: function () { api.setDeep(function (s) { s.holdings.splice(i, 1); }, { rerender: true }); } } }, '✕')));
     }));
     return h('div', { class: 'holdings' },
       h('h4', null, 'One row per fund or account'),
-      h('p', { class: 'muted small' }, 'Ordinary = 1099-DIV box 1a; qualified = box 1b (part of 1a, never more); capital gain distributions = box 2a. USGO % is from the fund company\'s annual "U.S. government obligations" statement: that share of the ordinary dividend is subtracted for Kansas and Missouri. Tick "Treasury fund" for T-bill funds (SGOV and similar): their dividends are ordinary, never qualified.'),
+      h('p', { class: 'muted small' }, 'Ordinary = 1099-DIV box 1a; qualified = box 1b (part of 1a, never more), in dollars or as a percent of ordinary; capital gain distributions = box 2a. USGO % is from the fund company\'s annual "U.S. government obligations" statement: that share of the ordinary dividend is subtracted for Kansas and Missouri. Tick "Treasury fund" for T-bill funds (SGOV and similar): their dividends are ordinary, never qualified.'),
       h('div', { class: 'table-scroll' }, h('table', { class: 'edit' },
         h('thead', null, h('tr', null, [['Holding', 'h.name'], ['Ordinary (1a)', 'h.ordinary'], ['Qualified (1b)', 'h.qualified'], ['Cap. gain dist. (2a)', 'h.capGainDist'], ['USGO %', 'h.usgoPct'], ['Treasury fund', 'h.treasuryFund'], ['', null]].map(function (x) { return h('th', null, x[0], x[1] ? TA.help.icon(x[1], x[0]) : null); }))),
         tbody)),

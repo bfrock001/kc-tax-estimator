@@ -62,5 +62,27 @@
       divLog: [{ date: '2026-03-10', name: 'Fund A', ordinary: 1000, qualified: 800 }], divProj: { mode: 'pace' } },
     expect: { 'dividends.annualOrdinary': 6000, 'dividends.annualQualified': 4000, 'dividends.receivedOrdinary': 0 },
     warnings: ['div-log-simple-mode']
+  },
+  {
+    id: 90, name: 'Payment planner: a blank qualified amount takes the holding percentage', year: 2026, kind: 'payplan', asOf: '2026-03-14',
+    note: 'Fund A is 90% qualified. 1,000 logged with qualified blank = 900. Pace factor 365 / 73 = 5: 5,000 / 4,500.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 60000, holdings: [{ name: 'Fund A', ordinary: 4000, qualified: 90, qualMode: 'pct' }],
+      divLog: [{ date: '2026-03-10', name: 'fund a', ordinary: 1000, qualified: '' }], divProj: { mode: 'pace' } },
+    expect: { 'dividends.receivedQualified': 900, 'dividends.annualOrdinary': 5000, 'dividends.annualQualified': 4500 }
+  },
+  {
+    id: 91, name: 'Payment planner: blank uses the dollar share; a typed zero stays zero', year: 2026, kind: 'payplan', asOf: '2026-03-14',
+    note: 'Fund A is 3,000 / 4,000 = 75% qualified. 1,000 blank = 750; 400 typed 0 = 0. Received 1,400 / 750; pace x 5 = 7,000 / 3,750.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 60000, holdings: [{ name: 'Fund A', ordinary: 4000, qualified: 3000 }],
+      divLog: [{ date: '2026-02-10', name: 'Fund A', ordinary: 1000 }, { date: '2026-03-10', name: 'Fund A', ordinary: 400, qualified: '0' }], divProj: { mode: 'pace' } },
+    expect: { 'dividends.receivedOrdinary': 1400, 'dividends.receivedQualified': 750, 'dividends.annualOrdinary': 7000, 'dividends.annualQualified': 3750 }
+  },
+  {
+    id: 92, name: 'Payment planner: blank qualified with no matching holding is counted as not qualified and flagged', year: 2026, kind: 'payplan', asOf: '2026-03-14',
+    note: 'No holding named Fund Z, so there is no percentage to use.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 60000, divEntry: 'detail',
+      divLog: [{ date: '2026-03-10', name: 'Fund Z', ordinary: 1000 }], divProj: { mode: 'none' } },
+    expect: { 'dividends.annualOrdinary': 1000, 'dividends.annualQualified': 0 },
+    warnings: ['div-log-no-share']
   }
 );

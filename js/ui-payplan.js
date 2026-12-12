@@ -57,7 +57,7 @@
         h('p', { class: 'muted' }, 'Dividends are entered as simple totals, so the plan uses those yearly figures. To log payments as they arrive and project the year from them, choose "By holding" under Dividends on the Income tab.'));
     }
     var card = h('div', { class: 'card' }, h('h3', null, 'Dividends received'),
-      h('p', { class: 'muted small' }, 'Ordinary is 1099-DIV box 1a (it includes the qualified part, box 1b). Use the holding names from the Income tab; a holding with log entries takes its projected yearly total from here, and holdings with no entries keep the yearly figure you typed there. Dividends dated after the plan date count as already scheduled.'));
+      h('p', { class: 'muted small' }, 'Ordinary is 1099-DIV box 1a (it includes the qualified part, box 1b). Use the holding names from the Income tab; a holding with log entries takes its projected yearly total from here, and holdings with no entries keep the yearly figure you typed there. Dividends dated after the plan date count as already scheduled. Leave Qualified blank to use that holding\'s percentage from the Income tab; type 0 if none of it is qualified.'));
     if (names.length) card.appendChild(h('datalist', { id: 'div-holdings' }, names.map(function (n) { return h('option', { value: n }); })));
     var upd = function (i, k, v) { api.setDeep(function (s) { s.divLog = s.divLog || []; s.divLog[i][k] = v; }); };
     var body = h('tbody', null, log.map(function (e, i) {
@@ -65,7 +65,9 @@
         h('td', null, h('input', { type: 'date', value: e.date || '', 'aria-label': 'Date received', on: { change: function (ev) { upd(i, 'date', ev.target.value); api.render(); } } })),
         h('td', null, h('input', { type: 'text', list: 'div-holdings', value: e.name || '', 'aria-label': 'Holding', on: { input: function (ev) { upd(i, 'name', ev.target.value); }, change: function () { api.render(); } } })),
         ['ordinary', 'qualified'].map(function (k) {
-          return h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num money', value: e[k] ? String(e[k]) : '', placeholder: '0', 'aria-label': k === 'ordinary' ? 'Ordinary dividends' : 'Qualified dividends',
+          /* a typed 0 in Qualified must stay visible: blank means "use the holding's percentage" */
+          var shown = k === 'qualified' ? (C.isBlank(e[k]) ? '' : String(e[k])) : (e[k] ? String(e[k]) : '');
+          return h('td', null, h('input', { type: 'text', inputmode: 'decimal', class: 'num money', value: shown, placeholder: k === 'qualified' ? 'auto' : '0', 'aria-label': k === 'ordinary' ? 'Ordinary dividends' : 'Qualified dividends',
             on: { input: function (ev) { upd(i, k, ev.target.value); }, change: function () { api.render(); } } }));
         }),
         h('td', null, h('button', { type: 'button', on: { click: function () { api.setDeep(function (s) { s.divLog.splice(i, 1); }, { rerender: true }); } } }, 'Remove')));
@@ -106,7 +108,9 @@
           var key = String(r.name).trim().toLowerCase(), hit = null;
           s.holdings.forEach(function (x) { if (!hit && String(x.name || '').trim().toLowerCase() === key) hit = x; });
           if (!hit) { hit = { name: r.name, ordinary: '', qualified: '', capGainDist: '', usgoPct: '', treasuryFund: false }; s.holdings.push(hit); }
-          hit.ordinary = String(Math.round(r.annualOrdinary * 100) / 100); hit.qualified = String(Math.round(r.annualQualified * 100) / 100);
+          hit.ordinary = String(Math.round(r.annualOrdinary * 100) / 100);
+          /* keep the row's own $ / % choice */
+          hit.qualified = hit.qualMode === 'pct' ? String(r.annualOrdinary > 0 ? Math.round(r.annualQualified / r.annualOrdinary * 1e6) / 1e4 : 0) : String(Math.round(r.annualQualified * 100) / 100);
         });
       }, { rerender: true });
     } } }, 'Copy projected yearly totals to the Income tab')));

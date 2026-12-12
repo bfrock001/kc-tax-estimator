@@ -30,6 +30,9 @@
     var mode = inp.divProj.mode;
     var warnings = [];
     var groups = {}, order = [];
+    /* a blank qualified amount takes its holding's qualified share */
+    var shares = {};
+    inp.holdings.forEach(function (h) { var key = holdingKey(h.name); if (key && shares[key] === undefined) shares[key] = h.qualShare; });
     inp.divLog.forEach(function (e) {
       var t = C.parseDate(e.date);
       if (t === null) { if (e.ordinary || e.qualified) warnings.push({ level: 'warn', code: 'div-no-date', message: 'A logged dividend (' + (e.name || 'unnamed') + ') has no date and was left out.' }); return; }
@@ -37,7 +40,14 @@
       var k = holdingKey(e.name) || '(unnamed)';
       if (!groups[k]) { groups[k] = { key: k, name: e.name || '(unnamed)', recO: 0, recQ: 0, futO: 0, futQ: 0, entries: [] }; order.push(k); }
       var g = groups[k];
-      if (t <= asOfT) { g.recO += e.ordinary; g.recQ += e.qualified; } else { g.futO += e.ordinary; g.futQ += e.qualified; }
+      var qualified = e.qualified;
+      if (e.qualifiedBlank) {
+        var share = shares[holdingKey(e.name)];
+        var unknown = share === undefined || share === null;
+        qualified = unknown ? 0 : e.ordinary * share;
+        if (unknown && e.ordinary) warnings.push({ level: 'warn', code: 'div-log-no-share', message: 'A logged dividend (' + (e.name || 'unnamed') + ', ' + e.date + ') has no qualified amount and no holding to take a percentage from, so it is counted as not qualified.' });
+      }
+      if (t <= asOfT) { g.recO += e.ordinary; g.recQ += qualified; } else { g.futO += e.ordinary; g.futQ += qualified; }
       g.entries.push({ t: t, ordinary: e.ordinary });
       if (e.qualified > e.ordinary + 0.005) warnings.push({ level: 'error', code: 'div-qualified-gt-ordinary', message: 'A logged dividend (' + (e.name || 'unnamed') + ', ' + e.date + ') has qualified more than ordinary. Qualified is part of ordinary.' });
     });

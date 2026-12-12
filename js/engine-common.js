@@ -158,10 +158,20 @@
     return (raw.holdings && raw.holdings.length) || (raw.divLog && raw.divLog.length) ? 'detail' : 'simple';
   }
 
+  /* Qualified dividends as typed: dollars, or with mode 'pct' a percent of ordinary. `share` is
+   * the qualified fraction of ordinary (null when unknown), used by the dividend log. */
+  function qualifiedOf(ordinary, value, mode) {
+    var v = num(value);
+    if (mode !== 'pct') return { qualified: v, share: ordinary > 0 ? clamp(v / ordinary, 0, 1) : null, over: false };
+    var pct = clamp(v, 0, 100);
+    return { qualified: ordinary * pct / 100, share: isBlank(value) ? null : pct / 100, over: v > 100 };
+  }
+
   /* Simple totals become one holding, so the engines see a single shape. */
-  function simpleHoldings(o) {
+  function simpleHoldings(o, raw) {
     if (!(o.divOrdinary || o.divQualified || o.divCapGainDist || o.divUsgo)) return [];
-    return [{ name: 'All dividends', ordinary: o.divOrdinary, qualified: o.divQualified, capGainDist: o.divCapGainDist,
+    var q = qualifiedOf(o.divOrdinary, raw.divQualified, raw.divQualMode);
+    return [{ name: 'All dividends', ordinary: o.divOrdinary, qualified: q.qualified, qualShare: q.share, qualPctOver: q.over, capGainDist: o.divCapGainDist,
       usgoPct: o.divOrdinary > 0 ? clamp(o.divUsgo / o.divOrdinary * 100, 0, 100) : 0, treasuryFund: false }];
   }
 
@@ -181,14 +191,17 @@
     /* holdingsBuilt stops a second pass (projection, annualizing) rebuilding over adjusted amounts */
     var build = o.divEntry === 'simple' && !raw.holdingsBuilt;
     if (build) o.holdingsBuilt = true;
-    o.holdings = build ? simpleHoldings(o) : (raw.holdings || []).map(function (h) {
+    o.holdings = build ? simpleHoldings(o, raw) : (raw.holdings || []).map(function (h) {
+      var q = qualifiedOf(num(h.ordinary), h.qualified, h.qualMode);
       return {
-        name: h.name || '', ordinary: num(h.ordinary), qualified: num(h.qualified),
+        name: h.name || '', ordinary: num(h.ordinary), qualified: q.qualified,
+        qualShare: h.qualShare !== undefined ? h.qualShare : q.share, qualPctOver: !!h.qualPctOver || q.over,
         capGainDist: num(h.capGainDist), usgoPct: clamp(num(h.usgoPct), 0, 100), treasuryFund: !!h.treasuryFund
       };
     });
     o.divLog = (raw.divLog || []).map(function (e) {
-      return { date: (e && e.date) || '', name: (e && e.name) || '', ordinary: num(e && e.ordinary), qualified: num(e && e.qualified) };
+      return { date: (e && e.date) || '', name: (e && e.name) || '', ordinary: num(e && e.ordinary), qualified: num(e && e.qualified),
+        qualifiedBlank: !!(e && (e.qualifiedBlank || isBlank(e.qualified))) };
     });
     var dp = raw.divProj || {};
     o.divProj = { mode: ['pace', 'none', 'manual'].indexOf(dp.mode) !== -1 ? dp.mode : 'pace', remOrdinary: num(dp.remOrdinary), remQualified: num(dp.remQualified) };

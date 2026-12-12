@@ -322,5 +322,24 @@
     input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, divEntry: 'simple', divOrdinary: 1000, divQualified: 1500, divUsgo: 2000 },
     expect: { ordinaryDividends: 1000, qualifiedDividends: 1000 },
     warnings: ['qualified-gt-ordinary', 'qualified-gt-ordinary-holding', 'usgo-gt-ordinary']
+  },
+  {
+    id: 87, name: 'Qualified dividends entered as a percent on a holding', year: 2026, kind: 'federal',
+    note: '92% of 5,000 ordinary = 4,600.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, holdings: [{ name: 'Fund A', ordinary: 5000, qualified: '92', qualMode: 'pct' }] },
+    expect: { ordinaryDividends: 5000, qualifiedDividends: 4600 }
+  },
+  {
+    id: 88, name: 'Qualified dividends entered as a percent in simple totals', year: 2026, kind: 'federal',
+    note: '75% of 40,000 = 30,000.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, divEntry: 'simple', divOrdinary: 40000, divQualified: '75%', divQualMode: 'pct' },
+    expect: { ordinaryDividends: 40000, qualifiedDividends: 30000 }
+  },
+  {
+    id: 89, name: 'Qualified percentage over 100 is capped and flagged', year: 2026, kind: 'federal',
+    note: 'A dollar figure (4,600) left in percent mode: counted as 100% of 5,000, with an error.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, holdings: [{ name: 'Fund A', ordinary: 5000, qualified: 4600, qualMode: 'pct' }] },
+    expect: { qualifiedDividends: 5000 },
+    warnings: ['qualified-pct-over-100']
   }
 );
