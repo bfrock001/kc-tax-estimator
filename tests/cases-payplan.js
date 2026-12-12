@@ -54,5 +54,13 @@
     input: { filingStatus: 'mfj', birthYear: 1960, spouseBirthYear: 1960, pension: 300000, realEstateTax: 20000, mortgageInterest: 30000 },
     expect: { 'saltTip.counted': 0, 'saltTip.extraPayment': { gt: 0 }, 'saltTip.federalSaving': { gt: 0 }, 'saltTip.itemizesAfter': true,
       'saltTip.deductionBefore': 20000, 'fed.nextDue': '2027-01-15' }
+  },
+  {
+    id: 86, name: 'Payment planner: simple dividend totals are used as they are and the log is set aside', year: 2026, kind: 'payplan', asOf: '2026-03-14',
+    note: 'Simple totals 6,000 / 4,000. The logged 1,000 is not added, even on the pace setting, so the yearly figure stays 6,000.',
+    input: { filingStatus: 'single', birthYear: 1980, wages: 60000, divEntry: 'simple', divOrdinary: 6000, divQualified: 4000,
+      divLog: [{ date: '2026-03-10', name: 'Fund A', ordinary: 1000, qualified: 800 }], divProj: { mode: 'pace' } },
+    expect: { 'dividends.annualOrdinary': 6000, 'dividends.annualQualified': 4000, 'dividends.receivedOrdinary': 0 },
+    warnings: ['div-log-simple-mode']
   }
 );

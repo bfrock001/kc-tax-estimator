@@ -67,7 +67,7 @@
         field({ key: 'taxExemptKS', label: 'Tax-exempt interest, Kansas municipal bonds', type: 'money', source: 'same boxes, Kansas issuers', note: 'Exempt federally and in Kansas.' }),
         route.missouri ? field({ key: 'taxExemptMoIssuers', label: '…of the above, from Missouri issuers', type: 'money', note: 'Missouri adds back municipal interest from other states only.' }) : null,
         field({ key: 'stGain', label: 'Short-term capital gain (loss)', type: 'money', source: '1099-B / Schedule D line 7', note: 'Enter a loss with a minus sign.' }),
-        field({ key: 'ltGain', label: 'Long-term capital gain (loss)', type: 'money', source: '1099-B / Schedule D', note: 'Excluding capital gain distributions, which go in the holdings table.' }),
+        field({ key: 'ltGain', label: 'Long-term capital gain (loss)', type: 'money', source: '1099-B / Schedule D', note: 'Excluding capital gain distributions, which go under Dividends above.' }),
         field({ key: 'stCarryover', label: 'Short-term capital loss carryover from last year', type: 'money', source: 'prior-year Capital Loss Carryover Worksheet line 8' }),
         field({ key: 'ltCarryover', label: 'Long-term capital loss carryover from last year', type: 'money', source: 'prior-year Capital Loss Carryover Worksheet line 13' }),
         field({ key: 'section199aDividends', label: 'Section 199A dividends (REIT)', type: 'money', source: '1099-DIV box 5 · last year: Form 8995 line 6', note: 'Already inside the ordinary dividends above. Earns the ' + api.fmt.pct(C.get(cfg, 'federal.qbi.rate'), 0) + ' deduction.' }),
@@ -78,7 +78,7 @@
         field({ key: 'otherIncome', label: 'Other taxable income', type: 'money', source: 'Schedule 1', note: 'Catch-all for small items (e.g. a taxable state refund).' })
       ];
       var inv = section('Investment income', null, invFields);
-      inv.appendChild(holdingsTable(api));
+      inv.insertBefore(dividendBlock(api), inv.lastChild); // dividends lead the section
       el.appendChild(inv);
 
       /* Social Security */
@@ -154,6 +154,29 @@
     }
   };
 
+  /* Dividends either as totals or one row per holding. Each keeps its own figures; only the
+   * selected one is counted. */
+  function dividendBlock(api) {
+    var h = api.h, field = api.field, inp = api.state.input;
+    var mode = C.dividendEntry(inp);
+    var rows = inp.holdings || [];
+    var totals = C.num(inp.divOrdinary) + C.num(inp.divCapGainDist);
+    var inRows = C.sum(rows.map(function (r) { return C.num(r.ordinary) + C.num(r.capGainDist); }));
+    var idle = mode === 'simple' ? inRows : totals;
+    var out = h('div', { class: 'dividends' }, h('h4', null, 'Dividends'),
+      h('div', { class: 'grid' }, field({ key: 'divEntry', label: 'How to enter dividends', type: 'select', options: [['simple', 'Simple totals'], ['detail', 'By holding (one row per fund)']],
+        get: function () { return mode; }, set: function (v) { api.setDeep(function (s) { s.divEntry = v; }, { rerender: true }); } })));
+    if (idle) out.appendChild(h('div', { class: 'alert warn small' }, mode === 'simple'
+      ? 'Your rows under "By holding" are kept but not counted while Simple totals is selected.'
+      : 'Your simple totals are kept but not counted while By holding is selected.'));
+    out.appendChild(mode === 'detail' ? holdingsTable(api) : h('div', { class: 'grid' },
+      field({ key: 'divOrdinary', label: 'Ordinary dividends (total)', type: 'money', source: '1099-DIV box 1a, all accounts added' }),
+      field({ key: 'divQualified', label: 'Qualified dividends (total)', type: 'money', source: '1099-DIV box 1b', note: 'Part of the ordinary total, never more.' }),
+      field({ key: 'divCapGainDist', label: 'Capital gain distributions (total)', type: 'money', source: '1099-DIV box 2a' }),
+      field({ key: 'divUsgo', label: 'From U.S. government obligations', type: 'money', source: 'fund company\'s yearly statement', note: 'Optional. The part of ordinary dividends Kansas and Missouri do not tax.' })));
+    return out;
+  }
+
   function holdingsTable(api) {
     var h = api.h, inp = api.state.input;
     var rows = inp.holdings || [];
@@ -168,7 +191,7 @@
         h('td', null, h('button', { type: 'button', class: 'small', 'aria-label': 'Remove holding', on: { click: function () { api.setDeep(function (s) { s.holdings.splice(i, 1); }, { rerender: true }); } } }, '✕')));
     }));
     return h('div', { class: 'holdings' },
-      h('h4', null, 'Dividends, one row per fund or account'),
+      h('h4', null, 'One row per fund or account'),
       h('p', { class: 'muted small' }, 'Ordinary = 1099-DIV box 1a; qualified = box 1b (part of 1a, never more); capital gain distributions = box 2a. USGO % is from the fund company\'s annual "U.S. government obligations" statement: that share of the ordinary dividend is subtracted for Kansas and Missouri. Tick "Treasury fund" for T-bill funds (SGOV and similar): their dividends are ordinary, never qualified.'),
       h('div', { class: 'table-scroll' }, h('table', { class: 'edit' },
         h('thead', null, h('tr', null, [['Holding', 'h.name'], ['Ordinary (1a)', 'h.ordinary'], ['Qualified (1b)', 'h.qualified'], ['Cap. gain dist. (2a)', 'h.capGainDist'], ['USGO %', 'h.usgoPct'], ['Treasury fund', 'h.treasuryFund'], ['', null]].map(function (x) { return h('th', null, x[0], x[1] ? TA.help.icon(x[1], x[0]) : null); }))),

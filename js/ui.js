@@ -285,14 +285,7 @@
           var name = (nameIn.value || 'scenario').replace(/[^\w.\- ]+/g, '').trim() || 'scenario';
           S.download(name.replace(/\.json$/i, '') + '.json', S.scenarioJson(name, state.year, fullInput()));
         } } }, 'Save scenario'),
-        fileButton('Load scenario', function (text) {
-          var o = S.parseScenario(text);
-          if (years.indexOf(o.year) === -1) throw new Error('This scenario is for ' + o.year + ', which this copy of the tool has no tables for.');
-          if (!root.confirm('Replace your current ' + o.year + ' inputs with "' + (o.name || 'scenario') + '"?')) return;
-          var raw = JSON.parse(JSON.stringify(o.input)); delete raw.dayLog; delete raw.kcmo;
-          state.store.years[o.year] = raw;
-          api.selectYear(o.year);
-        })));
+        fileButton('Load scenario', loadSaved)));
       var cmp = h('div', { class: 'compare' });
       sc.appendChild(h('h4', null, 'Compare two scenario files'));
       var picked = [null, null];
@@ -352,10 +345,25 @@
     box.appendChild(tbl);
   }
 
+  /* Replace one year's inputs with a saved file's, after confirming. */
+  function loadSaved(text) {
+    var o = S.parseScenario(text);
+    if (years.indexOf(o.year) === -1) throw new Error('This file is for ' + o.year + ', which this copy of the tool has no tables for.');
+    if (!root.confirm('Replace your current ' + o.year + ' inputs with "' + (o.name || 'saved inputs') + '"?')) return;
+    var raw = JSON.parse(JSON.stringify(o.input)); delete raw.dayLog; delete raw.kcmo;
+    state.store.years[o.year] = raw;
+    api.selectYear(o.year);
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     load();
     document.getElementById('print-tab').addEventListener('click', function () { root.print(); });
+    document.getElementById('save-inputs').addEventListener('click', function () {
+      var name = 'tax-inputs-' + state.year + '-' + new Date().toLocaleDateString('en-CA');
+      S.download(name + '.json', S.scenarioJson(name, state.year, fullInput()));
+    });
+    document.getElementById('load-slot').appendChild(fileButton('Load inputs', loadSaved));
     render();
     root.addEventListener('resize', debounce(function () { if (state.ui.tab === 'planner') render(); }, 300));
   }

@@ -52,6 +52,10 @@
     var log = inp.divLog || [];
     var proj = norm.divProj;
     var names = norm.holdings.map(function (x) { return x.name; }).filter(Boolean);
+    if (C.dividendEntry(inp) === 'simple') {
+      return h('div', { class: 'card' }, h('h3', null, 'Dividends received'),
+        h('p', { class: 'muted' }, 'Dividends are entered as simple totals, so the plan uses those yearly figures. To log payments as they arrive and project the year from them, choose "By holding" under Dividends on the Income tab.'));
+    }
     var card = h('div', { class: 'card' }, h('h3', null, 'Dividends received'),
       h('p', { class: 'muted small' }, 'Ordinary is 1099-DIV box 1a (it includes the qualified part, box 1b). Use the holding names from the Income tab; a holding with log entries takes its projected yearly total from here, and holdings with no entries keep the yearly figure you typed there. Dividends dated after the plan date count as already scheduled.'));
     if (names.length) card.appendChild(h('datalist', { id: 'div-holdings' }, names.map(function (n) { return h('option', { value: n }); })));

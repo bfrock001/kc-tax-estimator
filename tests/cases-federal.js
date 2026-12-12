@@ -291,5 +291,36 @@
     note: 'Federal tax before credits is 7,640 whatever the foreign tax paid; the credit lowers total tax only. Missouri applies RSMo 143.171, which leaves out the section 27 foreign tax credit, so the engine passes incomeTax (7,640) on to Missouri.',
     input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, wages: 100000, moWages: 100000, workState: 'MO', foreignTaxPaid: 450 },
     expect: { 'fed.incomeTax': 7640, 'fed.taxAfterCredits': 7190, 'mo.federalTax': 7640 }
+  },
+  {
+    id: 81, name: 'Simple dividend totals flow to the federal return and the state subtraction', year: 2026, kind: 'all',
+    note: 'Totals 10,000 ordinary (4,000 qualified), 500 capital gain distributions, 3,000 from U.S. obligations. Kansas subtracts the 3,000 (usgoPct 30 of 10,000).',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, residence: 'KS', wages: 100000, divEntry: 'simple', divOrdinary: '10,000', divQualified: 4000, divCapGainDist: 500, divUsgo: 3000 },
+    expect: { 'fed.ordinaryDividends': 10000, 'fed.qualifiedDividends': 4000, 'fed.capGainDistributions': 500, 'fed.agi': 110500, 'ks.subtractions.usgo': { approx: 3000, tol: 0.001 } }
+  },
+  {
+    id: 82, name: 'By holding selected: simple totals are kept but not counted', year: 2026, kind: 'federal',
+    note: 'Both kinds are filled in; detail is selected, so only the 2,000 row counts.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, divEntry: 'detail', divOrdinary: 9000, holdings: [{ name: 'Fund A', ordinary: 2000, qualified: 1000 }] },
+    expect: { ordinaryDividends: 2000, qualifiedDividends: 1000 }
+  },
+  {
+    id: 83, name: 'Simple totals selected: holding rows are kept but not counted', year: 2026, kind: 'federal',
+    note: 'Only the 9,000 total counts; the 2,000 row is ignored.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, divEntry: 'simple', divOrdinary: 9000, holdings: [{ name: 'Fund A', ordinary: 2000, qualified: 1000 }] },
+    expect: { ordinaryDividends: 9000, qualifiedDividends: 0 }
+  },
+  {
+    id: 84, name: 'Inputs saved before the choice existed stay on holdings', year: 2026, kind: 'federal',
+    note: 'No divEntry and one holding row: the row counts, a stray total does not.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, divOrdinary: 9000, holdings: [{ name: 'Fund A', ordinary: 2000, qualified: 1000 }] },
+    expect: { ordinaryDividends: 2000 }
+  },
+  {
+    id: 85, name: 'Simple totals: government-obligation and qualified amounts larger than ordinary are flagged', year: 2026, kind: 'federal',
+    note: 'Ordinary 1,000, qualified 1,500, obligations 2,000: qualified is capped at 1,000 and both mistakes are reported.',
+    input: { filingStatus: 'mfj', birthYear: 1980, spouseBirthYear: 1980, divEntry: 'simple', divOrdinary: 1000, divQualified: 1500, divUsgo: 2000 },
+    expect: { ordinaryDividends: 1000, qualifiedDividends: 1000 },
+    warnings: ['qualified-gt-ordinary', 'qualified-gt-ordinary-holding', 'usgo-gt-ordinary']
   }
 );

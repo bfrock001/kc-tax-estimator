@@ -119,7 +119,8 @@
     'realEstateTax', 'stateLocalIncomeTaxManual', 'saltPriorYearPaid', 'personalPropertyTax',
     'mortgageInterest', 'mortgageInsurance', 'charityCash', 'charityNonCash',
     'ksOtherAdditions', 'ksOtherSubtractions', 'ksFthbContribution',
-    'birthYear', 'birthMonth', 'spouseBirthYear', 'spouseBirthMonth', 'year'
+    'birthYear', 'birthMonth', 'spouseBirthYear', 'spouseBirthMonth', 'year',
+    'divOrdinary', 'divQualified', 'divCapGainDist', 'divUsgo'
   ];
   var OPTIONAL_NUMERIC_KEYS = ['priorFedAgi', 'priorFedTax', 'priorKsTax', 'priorMoTax', 'iraBalanceBefore'];
 
@@ -149,6 +150,21 @@
     return o;
   }
 
+  /* How dividends were entered: 'simple' totals or 'detail' (one row per holding). Inputs saved
+   * before the choice existed stay on 'detail' when they have holdings or a dividend log. */
+  function dividendEntry(raw) {
+    raw = raw || {};
+    if (raw.divEntry === 'simple' || raw.divEntry === 'detail') return raw.divEntry;
+    return (raw.holdings && raw.holdings.length) || (raw.divLog && raw.divLog.length) ? 'detail' : 'simple';
+  }
+
+  /* Simple totals become one holding, so the engines see a single shape. */
+  function simpleHoldings(o) {
+    if (!(o.divOrdinary || o.divQualified || o.divCapGainDist || o.divUsgo)) return [];
+    return [{ name: 'All dividends', ordinary: o.divOrdinary, qualified: o.divQualified, capGainDist: o.divCapGainDist,
+      usgoPct: o.divOrdinary > 0 ? clamp(o.divUsgo / o.divOrdinary * 100, 0, 100) : 0, treasuryFund: false }];
+  }
+
   function normalizeInput(raw) {
     raw = raw || {};
     var o = defaultInput(num(raw.year) || null);
@@ -161,7 +177,11 @@
      * balance before them is given, derive it, so changing the conversion keeps it consistent. */
     if (o.iraBalanceBefore !== null) o.iraYearEndBalance = pos(o.iraBalanceBefore - o.rothConversion - o.iraDist);
     o.filingStatus = fsKey(raw.filingStatus || o.filingStatus);
-    o.holdings = (raw.holdings || []).map(function (h) {
+    o.divEntry = dividendEntry(raw);
+    /* holdingsBuilt stops a second pass (projection, annualizing) rebuilding over adjusted amounts */
+    var build = o.divEntry === 'simple' && !raw.holdingsBuilt;
+    if (build) o.holdingsBuilt = true;
+    o.holdings = build ? simpleHoldings(o) : (raw.holdings || []).map(function (h) {
       return {
         name: h.name || '', ordinary: num(h.ordinary), qualified: num(h.qualified),
         capGainDist: num(h.capGainDist), usgoPct: clamp(num(h.usgoPct), 0, 100), treasuryFund: !!h.treasuryFund
@@ -212,7 +232,7 @@
     roundDollar: roundDollar, round2: round2,
     bracketTax: bracketTax, bracketRate: bracketRate, bracketAt: bracketAt, tableTax: tableTax, chartTax: chartTax,
     fsKey: fsKey, NUMERIC_KEYS: NUMERIC_KEYS, OPTIONAL_NUMERIC_KEYS: OPTIONAL_NUMERIC_KEYS,
-    defaultInput: defaultInput, normalizeInput: normalizeInput, ageAtYearEnd: ageAtYearEnd, people: people,
+    defaultInput: defaultInput, normalizeInput: normalizeInput, dividendEntry: dividendEntry, ageAtYearEnd: ageAtYearEnd, people: people,
     parseDate: parseDate, fmtDate: fmtDate, daysBetween: daysBetween, isLeap: isLeap, DAY: DAY
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

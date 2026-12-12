@@ -20,7 +20,9 @@ code { font-size: 0.85em; background: #eef1f4; padding: 0 0.25em; border-radius:
 
 /* header */
 .top { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); }
-.brand { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 1rem 0.2rem; gap: 1rem; }
+.brand { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 0.5rem 1rem 0.2rem; gap: 0.4rem 1rem; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.head-actions .button { background: #fff; color: var(--accent); font-size: 0.85rem; padding: 0.25rem 0.6rem; }
 .tabs { display: flex; gap: 0.15rem; padding: 0 0.75rem; overflow-x: auto; scrollbar-width: thin; }
 .tab { border: 0; background: none; padding: 0.55rem 0.75rem; font: inherit; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
 .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
@@ -80,6 +82,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 button.small { padding: 0.15rem 0.45rem; font-size: 0.85rem; background: #fff; color: var(--accent); }
 button.danger { background: #fff; color: var(--err); border-color: var(--err); }
 .print-btn { background: #fff; color: var(--accent); font-size: 0.85rem; padding: 0.25rem 0.6rem; }
+.dividends { border-bottom: 1px solid var(--line); padding-bottom: 0.8rem; margin-bottom: 0.9rem; }
 .hidden-file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .button { position: relative; }
 

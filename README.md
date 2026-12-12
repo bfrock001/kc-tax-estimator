@@ -9,6 +9,7 @@ A planning tool that runs entirely in your web browser. It estimates:
 - **Roth conversion planner**: headroom to each threshold, a marginal-rate chart, and Medicare IRMAA tiers (information only).
 - **Estimated taxes**: Form 2210 regular vs annualized (Schedule AI) penalty, Kansas K-210, Missouri display.
 - **Hover help**: every input has a small (i) button. Hover it, tab to it, or tap it to see what the input is, where to find it, and how it affects your return.
+- **Dividends** can be entered as simple totals (1099-DIV boxes 1a, 1b and 2a, plus any U.S. government obligation amount) or one row per fund. Only the selected kind is counted, and the Payment planner's dividend log needs the by-holding kind.
 - **Payment planner**: a dated dividend log, a projection of the rest of the year, and the next federal and Kansas estimated payment (the penalty-free amount and the amount that covers the projected tax), plus a note on paying Kansas before December 31.
 
 It is an estimate for planning, not tax advice and not a substitute for filing.
@@ -16,7 +17,7 @@ It is an estimate for planning, not tax advice and not a substitute for filing.
 ## Privacy
 
 - Nothing you type leaves your computer. There is no server, no account, no analytics, and the page makes **no network requests at all** (a Content Security Policy in `index.html` blocks them).
-- Your inputs are saved in your browser's local storage on that device only. Use **Save scenario** to keep a copy as a file.
+- Your inputs are saved in your browser's local storage on that device only. Use **Save inputs** at the top of the page to keep a copy as a file, and **Load inputs** to bring it back on this or another computer. Each file holds one tax year.
 - No personal figures are in this repository. Everyone enters their own.
 
 ## How to use it
@@ -25,7 +26,7 @@ It is an estimate for planning, not tax advice and not a substitute for filing.
 2. Open `index.html` in Chrome, Edge, Firefox or Safari. Double-clicking it works; no installation.
 3. Fill in **Setup**, then **Income & deductions**, and read **Results**.
 
-Each person uses their own copy in their own browser. Two people sharing one browser profile would share one set of saved inputs; use scenario files to switch.
+Each person uses their own copy in their own browser. Two people sharing one browser profile would share one set of saved inputs; use saved input files to switch.
 
 ## Tabs
 
@@ -96,9 +97,9 @@ A year marked `scaffold` shows a warning banner on every tab until it is complet
 
 ## Running the tests
 
-The tests check every intermediate figure of 81 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
+The tests check every intermediate figure of 87 worked examples (federal, Kansas, Missouri, KCMO, estimated tax and the planner).
 
-- **In a browser:** open `tests/index.html`. The top line should say "81 passed, 0 failed".
+- **In a browser:** open `tests/index.html`. The top line should say "87 passed, 0 failed".
 - **With Node.js (optional):** `node tests/run-node.js`. Add `-v` to list every check. It also confirms no tax constant was typed into the program code.
 
 If you changed a number in the current year's tables and a test fails, that is expected only if the test was written with the old number; otherwise the failure points at the exact step that changed.

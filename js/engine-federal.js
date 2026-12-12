@@ -32,6 +32,9 @@
     if (r.qualifiedDividendsEntered > r.ordinaryDividends + 0.005) {
       warnings.push({ level: 'error', code: 'qualified-gt-ordinary', message: 'Qualified dividends (1099-DIV box 1b) are larger than ordinary dividends (box 1a). Box 1b is part of box 1a, never more. Only the ordinary amount is treated as qualified.' });
     }
+    if (inp.divEntry === 'simple' && inp.divUsgo > inp.divOrdinary + 0.005) {
+      warnings.push({ level: 'error', code: 'usgo-gt-ordinary', message: 'The U.S. government obligations amount is larger than ordinary dividends. It is part of box 1a, so only the ordinary amount is subtracted for state tax.' });
+    }
     h.forEach(function (x) {
       if (x.qualified > x.ordinary + 0.005) warnings.push({ level: 'error', code: 'qualified-gt-ordinary-holding', message: (x.name || 'A holding') + ': qualified dividends exceed ordinary dividends.' });
       if (x.treasuryFund && x.qualified > 0) warnings.push({ level: 'error', code: 'treasury-fund-qualified', message: (x.name || 'A Treasury fund') + ' is marked as a Treasury fund but has qualified dividends. Treasury interest passed through a fund (SGOV and similar) is an ordinary dividend, not qualified. Check 1099-DIV box 1b.' });

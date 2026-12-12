@@ -103,8 +103,11 @@
     var endMonths = ec.periodEndMonths;
     var out = { year: year, asOf: asOfIso, warnings: [] };
 
-    var proj = projectDividends(inp, year, asOfT, endMonths);
+    /* the log matches payments to holdings by name, so simple totals cannot use it */
+    var simple = inp.divEntry === 'simple';
+    var proj = projectDividends(simple ? Object.assign({}, inp, { divLog: [], divProj: { mode: 'none' } }) : inp, year, asOfT, endMonths);
     out.warnings = out.warnings.concat(proj.warnings);
+    if (simple && inp.divLog.length) out.warnings.push({ level: 'warn', code: 'div-log-simple-mode', message: 'The dividend log is not used while dividends are entered as simple totals. Choose "By holding" on the Income tab to project from the log.' });
 
     /* holdings for the projected run: logged names replace the matching holding's amounts */
     var holdings = inp.holdings.map(function (h) { return Object.assign({}, h); });
